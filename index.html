@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CocaMax · COCA词频决策 × YouGlish真实语境工作台</title>
+  <!-- 引入 Tailwind CSS 实现响应式布局与现代卡片视觉 -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,7 +25,7 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* 盲听遮罩平滑过渡 */
+    /* 盲听模式字幕模糊遮罩 */
     .blind-blur {
       color: transparent !important;
       text-shadow: 0 0 11px rgba(248, 250, 252, 0.85);
@@ -44,7 +45,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
 
-        <!-- 品牌名称（简洁纯文字与几何标识，无图片加载风险） -->
+        <!-- 品牌标识 -->
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-extrabold text-xs tracking-tighter shadow-xs">
@@ -62,11 +63,11 @@
           <div class="flex lg:hidden items-center gap-1.5">
             <button onclick="openReviewModal()" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-2 rounded-lg border border-amber-200 transition cursor-pointer">
               <span>复习</span>
-              <span id="mobile-due-badge" class="bg-amber-500 text-white text-[10px] font-bold px-1.5 rounded-full">2</span>
+              <span id="mobile-due-badge" class="bg-amber-500 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
             </button>
             <button onclick="toggleDrawer(true)" class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-2.5 py-2 rounded-lg border border-slate-200 transition cursor-pointer">
               <span>单词本</span>
-              <span id="mobile-deck-count" class="bg-indigo-600 text-white text-[10px] font-bold px-1.5 rounded-full">3</span>
+              <span id="mobile-deck-count" class="bg-indigo-600 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
             </button>
             <button onclick="openAuthModal()" id="mobile-auth-btn" class="inline-flex items-center gap-1 bg-slate-900 text-white text-xs font-semibold px-2.5 py-2 rounded-lg transition cursor-pointer">
               <span>登录</span>
@@ -74,7 +75,7 @@
           </div>
         </div>
 
-        <!-- 中央搜索框 -->
+        <!-- 中央词频检索框 -->
         <div class="flex-1 max-w-xl">
           <div class="relative flex items-center">
             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -83,7 +84,7 @@
             <input
               id="search-input"
               type="text"
-              placeholder="输入英文单词或词形变化（如 sustainable, figured, commit）..."
+              placeholder="输入英文单词或词形变化（如 the, good, sustainable, figured）..."
               class="w-full bg-slate-50 hover:bg-slate-100/70 focus:bg-white text-slate-900 text-sm font-medium pl-10 pr-24 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
               onkeydown="if(event.key==='Enter') executeSearch()"
             />
@@ -93,12 +94,12 @@
           </div>
         </div>
 
-        <!-- 桌面端右上角：间隔复习 + 我的单词本 + 账号登录 -->
+        <!-- 桌面端操作区 -->
         <div class="hidden lg:flex items-center gap-2 shrink-0">
           <button onclick="openReviewModal()" class="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100/80 text-amber-900 text-xs font-bold px-3 py-2.5 rounded-xl border border-amber-200 transition cursor-pointer">
             <span class="w-2 h-2 rounded-full bg-amber-500"></span>
             <span>间隔复习</span>
-            <span id="desktop-due-badge" class="bg-amber-500 text-white text-[11px] font-bold px-1.5 rounded-full">2</span>
+            <span id="desktop-due-badge" class="bg-amber-500 text-white text-[11px] font-bold px-1.5 rounded-full">0</span>
           </button>
 
           <button onclick="toggleDrawer(true)" class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 transition cursor-pointer">
@@ -106,7 +107,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
             </svg>
             <span>我的单词本</span>
-            <span id="desktop-deck-count" class="bg-indigo-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">3</span>
+            <span id="desktop-deck-count" class="bg-indigo-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
           </button>
 
           <div id="desktop-auth-area">
@@ -160,12 +161,12 @@
     </div>
   </header>
 
-  <!-- 到期词块间隔重复提示条（精简不占屏，有到期词才显示） -->
-  <div id="sr-reminder-banner" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3.5">
+  <!-- SM-2 间隔重复到期提示横幅 -->
+  <div id="sr-reminder-banner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3.5">
     <div class="bg-amber-50/90 border border-amber-200/90 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
       <div class="flex items-center gap-2 text-xs text-amber-950">
         <span class="font-bold bg-amber-500 text-white px-2 py-0.5 rounded-md">SM-2 复习提醒</span>
-        <span>你的单词本中有 <strong id="banner-due-count" class="font-mono-code text-indigo-700">2</strong> 个已收藏词块到达遗忘临界点，趁热听一遍巩固语感。</span>
+        <span>你的单词本中有 <strong id="banner-due-count" class="font-mono-code text-indigo-700">0</strong> 个已收藏词块到达遗忘临界点，趁热听一遍巩固语感。</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button onclick="openReviewModal()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
@@ -178,7 +179,7 @@
     </div>
   </div>
 
-  <!-- 词形映射提示横幅 -->
+  <!-- 词形还原 / 检索状态提示横幅 -->
   <div id="inflection-banner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3">
     <div class="bg-indigo-50 border border-indigo-200/80 text-indigo-900 text-xs px-4 py-2.5 rounded-xl flex items-center justify-between">
       <div class="flex items-center gap-2">
@@ -189,20 +190,13 @@
     </div>
   </div>
 
-  <!-- ==================== 2. 主双栏工作台（最原始、最抓重点的布局） ==================== -->
+  <!-- ==================== 2. 主双栏工作台 ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
       <!-- 左侧栏 (5列)：COCA 词频决策与口语听力优先级卡 -->
-      <section id="left-decision-column" class="lg:col-span-5 space-y-5">
-        <!-- JS 动态渲染 -->
-      </section>
-
-      <!-- 右侧栏 (7列)：高频词块 (Chunks) & YouGlish 真实母语语境播放器 -->
-      <section id="right-context-column" class="lg:col-span-7 space-y-5">
-        <!-- JS 动态渲染 -->
-      </section>
-
+      <section id="left-decision-column" class="lg:col-span-5 space-y-5"></section>
+      <!-- 右侧栏 (7列)：高频词块与真实母语语境播放器 -->
+      <section id="right-context-column" class="lg:col-span-7 space-y-5"></section>
     </div>
   </main>
 
@@ -214,41 +208,26 @@
       <div>
         <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
           <span>我的单词本</span>
-          <span id="drawer-total-badge" class="text-xs font-mono-code bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">3</span>
+          <span id="drawer-total-badge" class="text-xs font-mono-code bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">0</span>
         </h2>
         <p id="drawer-account-hint" class="text-xs text-slate-500 mt-0.5">支持 SM-2 间隔记忆调度 · 本地自动保存</p>
       </div>
-      <button onclick="toggleDrawer(false)" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slate-500 flex items-center justify-center transition cursor-pointer">
-        ✕
-      </button>
+      <button onclick="toggleDrawer(false)" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slate-500 flex items-center justify-center transition cursor-pointer">✕</button>
     </div>
 
-    <!-- 过滤标签栏 -->
     <div class="px-5 py-2.5 border-b border-slate-100 flex items-center gap-1.5 bg-white overflow-x-auto no-scrollbar">
-      <button onclick="setDeckFilter('all')" id="deck-tab-all" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white transition cursor-pointer">
-        全部收藏
-      </button>
-      <button onclick="setDeckFilter('due')" id="deck-tab-due" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer">
-        到期需复习
-      </button>
-      <button onclick="setDeckFilter('high-spoken')" id="deck-tab-high-spoken" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer">
-        高价值口语词
-      </button>
-      <button onclick="setDeckFilter('chunks-only')" id="deck-tab-chunks-only" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer">
-        已收藏词块
-      </button>
+      <button onclick="setDeckFilter('all')" id="deck-tab-all" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white transition cursor-pointer">全部收藏</button>
+      <button onclick="setDeckFilter('due')" id="deck-tab-due" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer">到期需复习</button>
+      <button onclick="setDeckFilter('high-spoken')" id="deck-tab-high-spoken" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer">高价值口语词</button>
+      <button onclick="setDeckFilter('chunks-only')" id="deck-tab-chunks-only" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer">已收藏词块</button>
     </div>
 
-    <!-- 收藏列表 -->
-    <div id="deck-items-container" class="flex-1 overflow-y-auto p-5 space-y-3">
-      <!-- JS 动态渲染 -->
-    </div>
+    <div id="deck-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
 
-    <!-- 抽屉底部操作栏 -->
     <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-2">
       <div class="flex items-center gap-2">
         <button onclick="toggleDrawer(false); openReviewModal();" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition cursor-pointer">
-          开始间隔复习 (<span id="drawer-due-btn-count">2</span>)
+          开始间隔复习 (<span id="drawer-due-btn-count">0</span>)
         </button>
         <button onclick="simulateDueItems()" title="将全部收藏设为立即到期，测试间隔复习" class="bg-white hover:bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold py-2.5 px-3 rounded-xl transition cursor-pointer">
           模拟到期
@@ -270,29 +249,25 @@
         </div>
         <button onclick="closeAuthModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slate-500 flex items-center justify-center cursor-pointer">✕</button>
       </div>
-      <div id="auth-modal-body" class="p-6 space-y-4">
-        <!-- JS 动态渲染 -->
-      </div>
+      <div id="auth-modal-body" class="p-6 space-y-4"></div>
     </div>
   </div>
 
-  <!-- ==================== 5. Spaced Repetition (SM-2) 复习弹窗 ==================== -->
+  <!-- ==================== 5. SM-2 间隔重复训练弹窗 ==================== -->
   <div id="review-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xl rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="text-xs font-extrabold text-slate-900">间隔重复训练 (Spaced Repetition)</span>
-          <span id="review-progress-text" class="text-[11px] font-mono-code font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">1 / 2</span>
+          <span id="review-progress-text" class="text-[11px] font-mono-code font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">1 / 1</span>
         </div>
         <button onclick="closeReviewModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slate-500 flex items-center justify-center cursor-pointer">✕</button>
       </div>
-      <div id="review-card-body" class="p-6 overflow-y-auto space-y-5">
-        <!-- JS 动态渲染 -->
-      </div>
+      <div id="review-card-body" class="p-6 overflow-y-auto space-y-5"></div>
     </div>
   </div>
 
-  <!-- 轻量消息提示 Toast -->
+  <!-- 轻量 Toast 提示框 -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg z-50 flex items-center gap-2 border border-slate-700">
     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
     <span id="toast-msg">提示信息</span>
@@ -302,7 +277,7 @@
   <script async src="https://youglish.com/public/emb/widget.js" charset="utf-8"></script>
 
   <script>
-    // ==================== 1. 真实 COCA 核心词频排名映射表（涵盖 Top 1 起步的真实语料排名） ====================
+    // ==================== 1. 核心 COCA 词频映射表 ====================
     const REAL_COCA_RANKS = {
       the: { rank: 1, pos: "art.", meaning: "这，那（定冠词，英语使用频率第 1 位）", registers: { spoken: 42, media: 33, academic: 25 }, rate: "每听 10 秒英文就会遇到 1–2 次（弱读为 /ðə/ 或 /ði/）", chunks: [{ text: "by the way", meaning: "顺便提一下（口语转换话题高频）", linkingTip: "the 弱读为极轻的 /ðə/，整体连读为 /baɪ ðə weɪ/" }, { text: "at the end of the day", meaning: "归根结底；到头来（美剧/播客高频）", linkingTip: "the end 连读为 /ði end/，of 弱读为 /əv/" }, { text: "in the middle of", meaning: "在……中间；正忙于", linkingTip: "in the 连读流畅，middle of 连读为 /ˈmɪdl əv/" }] },
       be: { rank: 2, pos: "v.", meaning: "是；存在；处于（系动词/助动词）", registers: { spoken: 46, media: 31, academic: 23 }, rate: "每听 12 秒英文就会遇到 1 次" },
@@ -317,186 +292,25 @@
       that: { rank: 12, pos: "pron. / conj.", meaning: "那个；引导从句", registers: { spoken: 54, media: 28, academic: 18 }, rate: "每听 25 秒英文就会遇到 1 次" },
       for: { rank: 13, pos: "prep.", meaning: "为了；对于；持续", registers: { spoken: 43, media: 33, academic: 24 }, rate: "每听 30 秒英文就会遇到 1 次（常弱读为 /fər/）" },
       you: { rank: 14, pos: "pron.", meaning: "你，你们", registers: { spoken: 72, media: 24, academic: 4 }, rate: "日常对话核心代词，每听 15 秒遇到 1 次" },
-      he: { rank: 15, pos: "pron.", meaning: "他", registers: { spoken: 48, media: 38, academic: 14 }, rate: "每听 30 秒英文就会遇到 1 次" },
-      with: { rank: 16, pos: "prep.", meaning: "和……一起；用；带有", registers: { spoken: 44, media: 33, academic: 23 }, rate: "每听 35 秒英文就会遇到 1 次" },
-      on: { rank: 17, pos: "prep.", meaning: "在……之上；继续；关于", registers: { spoken: 46, media: 34, academic: 20 }, rate: "每听 35 秒英文就会遇到 1 次" },
       do: { rank: 18, pos: "v.", meaning: "做，干；助动词", registers: { spoken: 62, media: 26, academic: 12 }, rate: "每听 30 秒英文就会遇到 1 次" },
       say: { rank: 19, pos: "v.", meaning: "说，讲；表示", registers: { spoken: 56, media: 32, academic: 12 }, rate: "每听 40 秒英文就会遇到 1 次" },
-      this: { rank: 20, pos: "pron. / det.", meaning: "这，这个", registers: { spoken: 51, media: 28, academic: 21 }, rate: "每听 40 秒英文就会遇到 1 次" },
-      they: { rank: 21, pos: "pron.", meaning: "他们，她们，它们", registers: { spoken: 55, media: 28, academic: 17 }, rate: "每听 40 秒英文就会遇到 1 次" },
-      but: { rank: 23, pos: "conj.", meaning: "但是，然而", registers: { spoken: 58, media: 29, academic: 13 }, rate: "每听 40 秒英文就会遇到 1 次" },
-      we: { rank: 24, pos: "pron.", meaning: "我们", registers: { spoken: 60, media: 25, academic: 15 }, rate: "每听 40 秒英文就会遇到 1 次" },
-      his: { rank: 25, pos: "det. / pron.", meaning: "他的", registers: { spoken: 42, media: 40, academic: 18 }, rate: "每听 45 秒英文就会遇到 1 次" },
-      from: { rank: 26, pos: "prep.", meaning: "从……起；来自", registers: { spoken: 41, media: 34, academic: 25 }, rate: "每听 45 秒英文就会遇到 1 次" },
-      not: { rank: 28, pos: "adv.", meaning: "不，没有", registers: { spoken: 55, media: 29, academic: 16 }, rate: "每听 45 秒英文就会遇到 1 次" },
-      by: { rank: 30, pos: "prep.", meaning: "通过；被；在……旁边", registers: { spoken: 38, media: 33, academic: 29 }, rate: "每听 50 秒英文就会遇到 1 次" },
-      she: { rank: 31, pos: "pron.", meaning: "她", registers: { spoken: 48, media: 40, academic: 12 }, rate: "每听 50 秒英文就会遇到 1 次" },
-      or: { rank: 32, pos: "conj.", meaning: "或者，还是", registers: { spoken: 47, media: 29, academic: 24 }, rate: "每听 50 秒英文就会遇到 1 次" },
-      as: { rank: 33, pos: "conj. / prep.", meaning: "如同；作为；当……时", registers: { spoken: 40, media: 32, academic: 28 }, rate: "每听 50 秒英文就会遇到 1 次" },
-      what: { rank: 34, pos: "pron. / det.", meaning: "什么；所……的事物", registers: { spoken: 64, media: 27, academic: 9 }, rate: "每听 45 秒英文就会遇到 1 次" },
-      go: { rank: 35, pos: "v.", meaning: "去，走；变得；进行", registers: { spoken: 63, media: 29, academic: 8 }, rate: "每听 50 秒英文就会遇到 1 次" },
-      their: { rank: 36, pos: "det.", meaning: "他们的", registers: { spoken: 46, media: 31, academic: 23 }, rate: "每听 1 分钟英文就会遇到 1 次" },
-      can: { rank: 37, pos: "v.", meaning: "能，可以；罐头", registers: { spoken: 54, media: 28, academic: 18 }, rate: "每听 1 分钟英文就会遇到 1 次（肯定句常弱读为 /kən/）" },
-      who: { rank: 38, pos: "pron.", meaning: "谁；……的人", registers: { spoken: 52, media: 34, academic: 14 }, rate: "每听 1 分钟英文就会遇到 1 次" },
       get: { rank: 39, pos: "v.", meaning: "得到；变得；理解；到达（口语万能动词）", registers: { spoken: 68, media: 26, academic: 6 }, rate: "每听 50 秒日常对话就会遇到 1 次" },
-      if: { rank: 40, pos: "conj.", meaning: "如果，假使；是否", registers: { spoken: 56, media: 28, academic: 16 }, rate: "每听 1 分钟英文就会遇到 1 次" },
-      would: { rank: 41, pos: "v.", meaning: "将会；愿意；过去常常", registers: { spoken: 55, media: 30, academic: 15 }, rate: "每听 1 分钟英文就会遇到 1 次" },
-      her: { rank: 42, pos: "pron. / det.", meaning: "她；她的", registers: { spoken: 46, media: 42, academic: 12 }, rate: "每听 1 分钟英文就会遇到 1 次" },
-      all: { rank: 43, pos: "det. / pron.", meaning: "全部，所有", registers: { spoken: 54, media: 31, academic: 15 }, rate: "每听 1 分钟英文就会遇到 1 次" },
-      my: { rank: 44, pos: "det.", meaning: "我的", registers: { spoken: 65, media: 29, academic: 6 }, rate: "每听 1 分钟日常对话就会遇到 1 次" },
       make: { rank: 45, pos: "v.", meaning: "制造；使……；达成", registers: { spoken: 52, media: 31, academic: 17 }, rate: "每听 1.2 分钟英文就会遇到 1 次" },
-      about: { rank: 46, pos: "prep. / adv.", meaning: "关于；大约", registers: { spoken: 58, media: 29, academic: 13 }, rate: "每听 1.2 分钟英文就会遇到 1 次" },
       know: { rank: 47, pos: "v.", meaning: "知道，了解；认识", registers: { spoken: 71, media: 23, academic: 6 }, rate: "每听 1 分钟日常对话就会遇到 1 次（you know 口语极高频）" },
-      will: { rank: 48, pos: "v. / n.", meaning: "将要；意愿；意志", registers: { spoken: 48, media: 33, academic: 19 }, rate: "每听 1.2 分钟英文就会遇到 1 次" },
-      up: { rank: 50, pos: "adv. / prep.", meaning: "向上；完全地；起床", registers: { spoken: 58, media: 33, academic: 9 }, rate: "每听 1.2 分钟英文就会遇到 1 次" },
-      one: { rank: 51, pos: "num. / pron.", meaning: "一；一个人", registers: { spoken: 50, media: 31, academic: 19 }, rate: "每听 1.2 分钟英文就会遇到 1 次" },
-      time: { rank: 52, pos: "n.", meaning: "时间；次数；时代", registers: { spoken: 52, media: 32, academic: 16 }, rate: "每听 1.3 分钟英文就会遇到 1 次" },
-      there: { rank: 53, pos: "adv. / pron.", meaning: "那里；存在（there is/are）", registers: { spoken: 56, media: 28, academic: 16 }, rate: "每听 1.3 分钟英文就会遇到 1 次" },
-      year: { rank: 54, pos: "n.", meaning: "年，年度", registers: { spoken: 44, media: 37, academic: 19 }, rate: "每听 1.5 分钟英文就会遇到 1 次" },
-      so: { rank: 55, pos: "adv. / conj.", meaning: "如此，这么；所以", registers: { spoken: 66, media: 24, academic: 10 }, rate: "每听 1.2 分钟日常对话就会遇到 1 次" },
       think: { rank: 56, pos: "v.", meaning: "认为，想；思考", registers: { spoken: 74, media: 20, academic: 6 }, rate: "每听 1 分钟日常对话就会遇到 1 次" },
-      when: { rank: 57, pos: "adv. / conj.", meaning: "什么时候；当……时", registers: { spoken: 53, media: 31, academic: 16 }, rate: "每听 1.5 分钟英文就会遇到 1 次" },
-      which: { rank: 58, pos: "pron. / det.", meaning: "哪一个；引导定语从句", registers: { spoken: 42, media: 27, academic: 31 }, rate: "每听 1.5 分钟英文就会遇到 1 次" },
-      them: { rank: 59, pos: "pron.", meaning: "他们（宾格）", registers: { spoken: 55, media: 29, academic: 16 }, rate: "每听 1.5 分钟英文就会遇到 1 次（常弱读为 /ðəm/ 或 /əm/）" },
-      some: { rank: 60, pos: "det. / pron.", meaning: "一些；某个", registers: { spoken: 54, media: 28, academic: 18 }, rate: "每听 1.5 分钟英文就会遇到 1 次" },
-      me: { rank: 61, pos: "pron.", meaning: "我（宾格）", registers: { spoken: 66, media: 29, academic: 5 }, rate: "每听 1.5 分钟日常对话就会遇到 1 次" },
-      people: { rank: 62, pos: "n.", meaning: "人们；民族", registers: { spoken: 58, media: 27, academic: 15 }, rate: "每听 1.5 分钟英文就会遇到 1 次" },
-      take: { rank: 63, pos: "v.", meaning: "拿，取；带走；花费；采取", registers: { spoken: 54, media: 31, academic: 15 }, rate: "每听 1.5 分钟英文就会遇到 1 次" },
-      out: { rank: 64, pos: "adv. / prep.", meaning: "出来；向外；耗尽", registers: { spoken: 57, media: 34, academic: 9 }, rate: "每听 1.5 分钟英文就会遇到 1 次" },
-      into: { rank: 65, pos: "prep.", meaning: "进入；变成", registers: { spoken: 45, media: 35, academic: 20 }, rate: "每听 1.8 分钟英文就会遇到 1 次" },
-      just: { rank: 66, pos: "adv.", meaning: "仅仅，只是；刚才；正好", registers: { spoken: 69, media: 25, academic: 6 }, rate: "每听 1.3 分钟日常对话就会遇到 1 次" },
-      see: { rank: 67, pos: "v.", meaning: "看见；明白；会面", registers: { spoken: 61, media: 28, academic: 11 }, rate: "每听 1.5 分钟英文就会遇到 1 次" },
-      him: { rank: 68, pos: "pron.", meaning: "他（宾格）", registers: { spoken: 51, media: 39, academic: 10 }, rate: "每听 1.8 分钟英文就会遇到 1 次（常弱读为 /ɪm/）" },
-      your: { rank: 69, pos: "det.", meaning: "你的，你们的", registers: { spoken: 64, media: 28, academic: 8 }, rate: "每听 1.5 分钟英文就会遇到 1 次（常弱读为 /jər/）" },
-      come: { rank: 70, pos: "v.", meaning: "来，来到；出现", registers: { spoken: 59, media: 31, academic: 10 }, rate: "每听 1.8 分钟英文就会遇到 1 次" },
-      could: { rank: 71, pos: "v.", meaning: "能够；可能；委婉请求", registers: { spoken: 55, media: 31, academic: 14 }, rate: "每听 1.8 分钟英文就会遇到 1 次" },
-      now: { rank: 72, pos: "adv.", meaning: "现在，目前", registers: { spoken: 62, media: 27, academic: 11 }, rate: "每听 1.8 分钟英文就会遇到 1 次" },
-      than: { rank: 73, pos: "conj. / prep.", meaning: "比（比较级）", registers: { spoken: 47, media: 31, academic: 22 }, rate: "每听 2 分钟英文就会遇到 1 次（常弱读为 /ðən/）" },
       like: { rank: 74, pos: "prep. / v.", meaning: "像；喜欢；譬如（口语填充词）", registers: { spoken: 73, media: 21, academic: 6 }, rate: "每听 1.2 分钟美式口语就会遇到 1 次" },
-      other: { rank: 75, pos: "adj. / pron.", meaning: "其他的，另外的", registers: { spoken: 45, media: 30, academic: 25 }, rate: "每听 2 分钟英文就会遇到 1 次" },
-      how: { rank: 76, pos: "adv.", meaning: "如何，怎样；多么", registers: { spoken: 63, media: 26, academic: 11 }, rate: "每听 1.8 分钟英文就会遇到 1 次" },
-      then: { rank: 77, pos: "adv.", meaning: "然后，那时；那么", registers: { spoken: 59, media: 29, academic: 12 }, rate: "每听 1.8 分钟英文就会遇到 1 次" },
-      its: { rank: 78, pos: "det.", meaning: "它的", registers: { spoken: 36, media: 36, academic: 28 }, rate: "每听 2 分钟英文就会遇到 1 次" },
-      our: { rank: 79, pos: "det.", meaning: "我们的", registers: { spoken: 56, media: 27, academic: 17 }, rate: "每听 2 分钟英文就会遇到 1 次" },
-      two: { rank: 80, pos: "num.", meaning: "二，两个", registers: { spoken: 48, media: 33, academic: 19 }, rate: "每听 2 分钟英文就会遇到 1 次" },
-      more: { rank: 81, pos: "adv. / det.", meaning: "更多；更", registers: { spoken: 48, media: 31, academic: 21 }, rate: "每听 2 分钟英文就会遇到 1 次" },
-      these: { rank: 82, pos: "pron. / det.", meaning: "这些", registers: { spoken: 47, media: 25, academic: 28 }, rate: "每听 2.2 分钟英文就会遇到 1 次" },
-      want: { rank: 83, pos: "v.", meaning: "想要，希望", registers: { spoken: 67, media: 26, academic: 7 }, rate: "每听 1.8 分钟日常对话就会遇到 1 次（want to 连读为 wanna）" },
-      way: { rank: 84, pos: "n.", meaning: "方式，方法；道路；方向", registers: { spoken: 58, media: 29, academic: 13 }, rate: "每听 2 分钟英文就会遇到 1 次" },
-      look: { rank: 85, pos: "v. / n.", meaning: "看；看起来；外貌", registers: { spoken: 60, media: 32, academic: 8 }, rate: "每听 2 分钟英文就会遇到 1 次" },
-      first: { rank: 86, pos: "ord. / adv.", meaning: "第一；首先", registers: { spoken: 47, media: 34, academic: 19 }, rate: "每听 2.2 分钟英文就会遇到 1 次" },
-      also: { rank: 87, pos: "adv.", meaning: "也，同样；而且", registers: { spoken: 43, media: 31, academic: 26 }, rate: "每听 2.2 分钟英文就会遇到 1 次" },
-      new: { rank: 88, pos: "adj.", meaning: "新的，新鲜的", registers: { spoken: 44, media: 37, academic: 19 }, rate: "每听 2.2 分钟英文就会遇到 1 次" },
-      because: { rank: 89, pos: "conj.", meaning: "因为", registers: { spoken: 64, media: 23, academic: 13 }, rate: "每听 2 分钟日常对话就会遇到 1 次（口语常略读为 'cause）" },
-      day: { rank: 90, pos: "n.", meaning: "天，日子；白天", registers: { spoken: 52, media: 36, academic: 12 }, rate: "每听 2.2 分钟英文就会遇到 1 次" },
-      use: { rank: 92, pos: "v. / n.", meaning: "使用，利用；用途", registers: { spoken: 45, media: 28, academic: 27 }, rate: "每听 2.3 分钟英文就会遇到 1 次" },
-      no: { rank: 93, pos: "adv. / det.", meaning: "不，没有", registers: { spoken: 62, media: 27, academic: 11 }, rate: "每听 2 分钟英文就会遇到 1 次" },
-      man: { rank: 94, pos: "n.", meaning: "男人；人类；伙计", registers: { spoken: 52, media: 38, academic: 10 }, rate: "每听 2.3 分钟英文就会遇到 1 次" },
-      find: { rank: 95, pos: "v.", meaning: "发现，找到；认为", registers: { spoken: 48, media: 31, academic: 21 }, rate: "每听 2.3 分钟英文就会遇到 1 次" },
-      here: { rank: 96, pos: "adv.", meaning: "这里，在这里", registers: { spoken: 66, media: 27, academic: 7 }, rate: "每听 2 分钟日常对话就会遇到 1 次" },
-      thing: { rank: 97, pos: "n.", meaning: "事情，东西；事物", registers: { spoken: 72, media: 22, academic: 6 }, rate: "每听 1.8 分钟日常对话就会遇到 1 次" },
-      give: { rank: 98, pos: "v.", meaning: "给，提供；让步", registers: { spoken: 53, media: 32, academic: 15 }, rate: "每听 2.5 分钟英文就会遇到 1 次" },
-      many: { rank: 99, pos: "det. / pron.", meaning: "许多的", registers: { spoken: 44, media: 30, academic: 26 }, rate: "每听 2.5 分钟英文就会遇到 1 次" },
-      well: { rank: 100, pos: "adv. / int.", meaning: "好地；嗯，那么（口语语气词）", registers: { spoken: 70, media: 22, academic: 8 }, rate: "每听 1.8 分钟英文访谈就会遇到 1 次" },
-      work: { rank: 117, pos: "v. / n.", meaning: "工作；起作用，奏效；作品", registers: { spoken: 54, media: 30, academic: 16 }, rate: "每听 2.8 分钟英文就会遇到 1 次" },
-      call: { rank: 121, pos: "v. / n.", meaning: "打电话；称呼；呼吁", registers: { spoken: 55, media: 33, academic: 12 }, rate: "每听 3 分钟英文就会遇到 1 次" },
-      try: { rank: 132, pos: "v. / n.", meaning: "尝试，努力；审讯", registers: { spoken: 60, media: 29, academic: 11 }, rate: "每听 3 分钟英文就会遇到 1 次" },
-      ask: { rank: 135, pos: "v.", meaning: "询问；请求，要求", registers: { spoken: 58, media: 31, academic: 11 }, rate: "每听 3 分钟英文就会遇到 1 次" },
-      need: { rank: 138, pos: "v. / n.", meaning: "需要，必需", registers: { spoken: 59, media: 28, academic: 13 }, rate: "每听 3 分钟英文就会遇到 1 次" },
-      feel: { rank: 142, pos: "v.", meaning: "感觉，觉得；触摸", registers: { spoken: 61, media: 30, academic: 9 }, rate: "每听 3 分钟英文就会遇到 1 次" },
-      become: { rank: 146, pos: "v.", meaning: "变成，成为", registers: { spoken: 44, media: 33, academic: 23 }, rate: "每听 3.2 分钟英文就会遇到 1 次" },
-      leave: { rank: 152, pos: "v. / n.", meaning: "离开；留下；休假", registers: { spoken: 53, media: 35, academic: 12 }, rate: "每听 3.2 分钟英文就会遇到 1 次" },
-      put: { rank: 155, pos: "v.", meaning: "放，摆；表达", registers: { spoken: 61, media: 29, academic: 10 }, rate: "每听 3.2 分钟英文就会遇到 1 次" },
-      mean: { rank: 158, pos: "v. / adj.", meaning: "意思是；意味着；刻薄的", registers: { spoken: 72, media: 20, academic: 8 }, rate: "每听 2.5 分钟日常对话就会遇到 1 次（I mean 极高频）" },
-      keep: { rank: 162, pos: "v.", meaning: "保持；继续；饲养", registers: { spoken: 57, media: 32, academic: 11 }, rate: "每听 3.3 分钟英文就会遇到 1 次" },
-      let: { rank: 165, pos: "v.", meaning: "让，允许；出租", registers: { spoken: 68, media: 26, academic: 6 }, rate: "每听 3 分钟日常对话就会遇到 1 次（let me 连读为 lemme）" },
-      begin: { rank: 171, pos: "v.", meaning: "开始，着手", registers: { spoken: 43, media: 35, academic: 22 }, rate: "每听 3.5 分钟英文就会遇到 1 次" },
-      seem: { rank: 175, pos: "v.", meaning: "似乎，好像", registers: { spoken: 54, media: 29, academic: 17 }, rate: "每听 3.5 分钟英文就会遇到 1 次" },
-      help: { rank: 178, pos: "v. / n.", meaning: "帮助，有助于", registers: { spoken: 54, media: 30, academic: 16 }, rate: "每听 3.5 分钟英文就会遇到 1 次" },
-      talk: { rank: 182, pos: "v. / n.", meaning: "说话，交谈；演讲", registers: { spoken: 69, media: 25, academic: 6 }, rate: "每听 3 分钟日常对话就会遇到 1 次" },
-      turn: { rank: 186, pos: "v. / n.", meaning: "转动；变成；轮流", registers: { spoken: 53, media: 36, academic: 11 }, rate: "每听 3.6 分钟英文就会遇到 1 次" },
-      start: { rank: 190, pos: "v. / n.", meaning: "开始，启动；出发", registers: { spoken: 59, media: 32, academic: 9 }, rate: "每听 3.6 分钟英文就会遇到 1 次" },
-      show: { rank: 195, pos: "v. / n.", meaning: "展示，表明；节目", registers: { spoken: 52, media: 32, academic: 16 }, rate: "每听 3.8 分钟英文就会遇到 1 次" },
-      hear: { rank: 201, pos: "v.", meaning: "听见，听说", registers: { spoken: 62, media: 30, academic: 8 }, rate: "每听 3.8 分钟英文就会遇到 1 次" },
-      play: { rank: 205, pos: "v. / n.", meaning: "玩，播放；扮演；戏剧", registers: { spoken: 50, media: 38, academic: 12 }, rate: "每听 3.8 分钟英文就会遇到 1 次" },
-      run: { rank: 210, pos: "v. / n.", meaning: "跑；经营，运行；竞选", registers: { spoken: 51, media: 37, academic: 12 }, rate: "每听 4 分钟英文就会遇到 1 次" },
-      move: { rank: 215, pos: "v. / n.", meaning: "移动，搬家；感动；举措", registers: { spoken: 54, media: 34, academic: 12 }, rate: "每听 4 分钟英文就会遇到 1 次" },
-      live: { rank: 222, pos: "v. / adj.", meaning: "居住，生活；现场直播的", registers: { spoken: 56, media: 33, academic: 11 }, rate: "每听 4 分钟英文就会遇到 1 次" },
-      believe: { rank: 228, pos: "v.", meaning: "相信，认为", registers: { spoken: 62, media: 27, academic: 11 }, rate: "每听 4 分钟英文就会遇到 1 次" },
-      hold: { rank: 235, pos: "v. / n.", meaning: "握住；举行；认为；等一下", registers: { spoken: 51, media: 36, academic: 13 }, rate: "每听 4.2 分钟英文就会遇到 1 次" },
-      bring: { rank: 240, pos: "v.", meaning: "带来，引起", registers: { spoken: 53, media: 33, academic: 14 }, rate: "每听 4.2 分钟英文就会遇到 1 次" },
-      happen: { rank: 245, pos: "v.", meaning: "发生；碰巧", registers: { spoken: 68, media: 25, academic: 7 }, rate: "每听 4 分钟日常对话就会遇到 1 次" },
-      must: { rank: 252, pos: "v.", meaning: "必须；一定（推测）", registers: { spoken: 47, media: 31, academic: 22 }, rate: "每听 4.5 分钟英文就会遇到 1 次" },
-      write: { rank: 258, pos: "v.", meaning: "写，写作", registers: { spoken: 49, media: 32, academic: 19 }, rate: "每听 4.5 分钟英文就会遇到 1 次" },
-      provide: { rank: 264, pos: "v.", meaning: "提供，供应；规定", registers: { spoken: 36, media: 30, academic: 34 }, rate: "每听 5 分钟英文就会遇到 1 次" },
-      sit: { rank: 270, pos: "v.", meaning: "坐，位于", registers: { spoken: 54, media: 37, academic: 9 }, rate: "每听 4.8 分钟英文就会遇到 1 次" },
-      stand: { rank: 276, pos: "v. / n.", meaning: "站立；忍受；立场", registers: { spoken: 52, media: 36, academic: 12 }, rate: "每听 4.8 分钟英文就会遇到 1 次" },
-      lose: { rank: 282, pos: "v.", meaning: "失去，丢失；输掉", registers: { spoken: 53, media: 36, academic: 11 }, rate: "每听 4.8 分钟英文就会遇到 1 次" },
-      pay: { rank: 290, pos: "v. / n.", meaning: "支付，付出代价；工资", registers: { spoken: 54, media: 35, academic: 11 }, rate: "每听 5 分钟英文就会遇到 1 次" },
-      meet: { rank: 298, pos: "v.", meaning: "遇见，会面；满足（需求）", registers: { spoken: 52, media: 35, academic: 13 }, rate: "每听 5 分钟英文就会遇到 1 次" },
-      include: { rank: 305, pos: "v.", meaning: "包括，包含", registers: { spoken: 38, media: 32, academic: 30 }, rate: "每听 5.5 分钟英文就会遇到 1 次" },
-      continue: { rank: 312, pos: "v.", meaning: "继续，持续", registers: { spoken: 45, media: 34, academic: 21 }, rate: "每听 5.5 分钟英文就会遇到 1 次" },
-      set: { rank: 320, pos: "v. / n.", meaning: "设置，放置；一套", registers: { spoken: 47, media: 35, academic: 18 }, rate: "每听 5.5 分钟英文就会遇到 1 次" },
-      learn: { rank: 328, pos: "v.", meaning: "学习，学会；得知", registers: { spoken: 54, media: 29, academic: 17 }, rate: "每听 5.5 分钟英文就会遇到 1 次" },
-      change: { rank: 335, pos: "v. / n.", meaning: "改变，变化；零钱", registers: { spoken: 52, media: 30, academic: 18 }, rate: "每听 5.5 分钟英文就会遇到 1 次" },
-      lead: { rank: 342, pos: "v. / n.", meaning: "领导，引导；导致；领先", registers: { spoken: 43, media: 37, academic: 20 }, rate: "每听 6 分钟英文就会遇到 1 次" },
-      understand: { rank: 350, pos: "v.", meaning: "理解，明白", registers: { spoken: 61, media: 25, academic: 14 }, rate: "每听 5.5 分钟英文就会遇到 1 次" },
-      watch: { rank: 358, pos: "v. / n.", meaning: "观看，注视；手表", registers: { spoken: 60, media: 33, academic: 7 }, rate: "每听 5.8 分钟英文就会遇到 1 次" },
-      follow: { rank: 365, pos: "v.", meaning: "跟随；遵循；听懂", registers: { spoken: 48, media: 34, academic: 18 }, rate: "每听 6 分钟英文就会遇到 1 次" },
-      stop: { rank: 372, pos: "v. / n.", meaning: "停止，阻止；车站", registers: { spoken: 61, media: 32, academic: 7 }, rate: "每听 6 分钟英文就会遇到 1 次" },
-      create: { rank: 380, pos: "v.", meaning: "创造，创建", registers: { spoken: 44, media: 32, academic: 24 }, rate: "每听 6 分钟英文就会遇到 1 次" },
-      speak: { rank: 388, pos: "v.", meaning: "说话，演讲；讲（语言）", registers: { spoken: 56, media: 31, academic: 13 }, rate: "每听 6 分钟英文就会遇到 1 次" },
-      read: { rank: 395, pos: "v.", meaning: "阅读，读懂", registers: { spoken: 53, media: 30, academic: 17 }, rate: "每听 6 分钟英文就会遇到 1 次" },
-      allow: { rank: 405, pos: "v.", meaning: "允许，准许；使可能", registers: { spoken: 43, media: 32, academic: 25 }, rate: "每听 6.5 分钟英文就会遇到 1 次" },
-      add: { rank: 412, pos: "v.", meaning: "添加，增加；补充说", registers: { spoken: 48, media: 35, academic: 17 }, rate: "每听 6.5 分钟英文就会遇到 1 次" },
-      spend: { rank: 420, pos: "v.", meaning: "花费（时间/金钱）；度过", registers: { spoken: 55, media: 32, academic: 13 }, rate: "每听 6.5 分钟英文就会遇到 1 次" },
-      grow: { rank: 430, pos: "v.", meaning: "成长，增长；变得；种植", registers: { spoken: 48, media: 35, academic: 17 }, rate: "每听 6.8 分钟英文就会遇到 1 次" },
-      open: { rank: 440, pos: "v. / adj.", meaning: "打开；开放的，坦诚的", registers: { spoken: 52, media: 35, academic: 13 }, rate: "每听 6.8 分钟英文就会遇到 1 次" },
-      walk: { rank: 450, pos: "v. / n.", meaning: "步行，散步", registers: { spoken: 54, media: 38, academic: 8 }, rate: "每听 7 分钟英文就会遇到 1 次" },
-      win: { rank: 460, pos: "v. / n.", meaning: "赢得，获胜", registers: { spoken: 48, media: 42, academic: 10 }, rate: "每听 7 分钟英文就会遇到 1 次" },
-      offer: { rank: 470, pos: "v. / n.", meaning: "提供，主动提出；录用通知", registers: { spoken: 43, media: 36, academic: 21 }, rate: "每听 7 分钟英文就会遇到 1 次" },
-      remember: { rank: 480, pos: "v.", meaning: "记得，记住", registers: { spoken: 66, media: 26, academic: 8 }, rate: "每听 6.5 分钟日常对话就会遇到 1 次" },
-      love: { rank: 490, pos: "v. / n.", meaning: "爱，非常喜欢", registers: { spoken: 66, media: 28, academic: 6 }, rate: "每听 6.5 分钟日常对话就会遇到 1 次" },
-      consider: { rank: 500, pos: "v.", meaning: "考虑，认为", registers: { spoken: 44, media: 30, academic: 26 }, rate: "每听 7.5 分钟英文就会遇到 1 次" },
-      appear: { rank: 515, pos: "v.", meaning: "出现；显得，似乎", registers: { spoken: 40, media: 34, academic: 26 }, rate: "每听 7.5 分钟英文就会遇到 1 次" },
-      buy: { rank: 530, pos: "v.", meaning: "购买；相信（口语）", registers: { spoken: 58, media: 33, academic: 9 }, rate: "每听 7.5 分钟英文就会遇到 1 次" },
-      wait: { rank: 545, pos: "v. / n.", meaning: "等待，等候", registers: { spoken: 64, media: 30, academic: 6 }, rate: "每听 7.5 分钟日常对话就会遇到 1 次" },
-      serve: { rank: 560, pos: "v.", meaning: "服务；端上；担任", registers: { spoken: 42, media: 36, academic: 22 }, rate: "每听 8 分钟英文就会遇到 1 次" },
-      die: { rank: 575, pos: "v.", meaning: "死亡；渴望", registers: { spoken: 52, media: 37, academic: 11 }, rate: "每听 8 分钟英文就会遇到 1 次" },
-      send: { rank: 590, pos: "v.", meaning: "发送，寄；派遣", registers: { spoken: 53, media: 36, academic: 11 }, rate: "每听 8 分钟英文就会遇到 1 次" },
-      expect: { rank: 610, pos: "v.", meaning: "期望，预料", registers: { spoken: 50, media: 34, academic: 16 }, rate: "每听 8.2 分钟英文就会遇到 1 次" },
-      build: { rank: 625, pos: "v.", meaning: "建造，建立", registers: { spoken: 48, media: 34, academic: 18 }, rate: "每听 8.2 分钟英文就会遇到 1 次" },
-      stay: { rank: 640, pos: "v. / n.", meaning: "停留，待在；保持", registers: { spoken: 60, media: 32, academic: 8 }, rate: "每听 8.2 分钟英文就会遇到 1 次" },
-      fall: { rank: 655, pos: "v. / n.", meaning: "落下，跌倒；秋天", registers: { spoken: 48, media: 38, academic: 14 }, rate: "每听 8.5 分钟英文就会遇到 1 次" },
-      cut: { rank: 670, pos: "v. / n.", meaning: "切，剪；削减；中断", registers: { spoken: 52, media: 37, academic: 11 }, rate: "每听 8.5 分钟英文就会遇到 1 次" },
-      reach: { rank: 685, pos: "v. / n.", meaning: "到达；伸手；达成", registers: { spoken: 46, media: 36, academic: 18 }, rate: "每听 8.5 分钟英文就会遇到 1 次" },
-      kill: { rank: 700, pos: "v.", meaning: "杀死；消磨（时间）", registers: { spoken: 52, media: 39, academic: 9 }, rate: "每听 8.5 分钟英文就会遇到 1 次" },
-      remain: { rank: 720, pos: "v.", meaning: "保持，依然；剩余", registers: { spoken: 37, media: 34, academic: 29 }, rate: "每听 9 分钟英文就会遇到 1 次" },
-      suggest: { rank: 740, pos: "v.", meaning: "建议，提议；表明", registers: { spoken: 42, media: 30, academic: 28 }, rate: "每听 9 分钟英文就会遇到 1 次" },
-      raise: { rank: 760, pos: "v. / n.", meaning: "举起；筹集；抚养；提出（问题）", registers: { spoken: 48, media: 35, academic: 17 }, rate: "每听 9 分钟英文就会遇到 1 次" },
-      pass: { rank: 780, pos: "v. / n.", meaning: "通过，经过；传递", registers: { spoken: 51, media: 37, academic: 12 }, rate: "每听 9 分钟英文就会遇到 1 次" },
-      sell: { rank: 800, pos: "v.", meaning: "卖，出售", registers: { spoken: 53, media: 36, academic: 11 }, rate: "每听 9.2 分钟英文就会遇到 1 次" },
-      require: { rank: 820, pos: "v.", meaning: "需要，要求", registers: { spoken: 36, media: 30, academic: 34 }, rate: "每听 9.5 分钟英文就会遇到 1 次" },
-      report: { rank: 840, pos: "v. / n.", meaning: "报告，报道", registers: { spoken: 39, media: 39, academic: 22 }, rate: "每听 9.5 分钟英文就会遇到 1 次" },
-      decide: { rank: 860, pos: "v.", meaning: "决定，下决心", registers: { spoken: 54, media: 33, academic: 13 }, rate: "每听 9.5 分钟英文就会遇到 1 次" },
-      pull: { rank: 880, pos: "v. / n.", meaning: "拉，拖；拔出", registers: { spoken: 53, media: 39, academic: 8 }, rate: "每听 9.5 分钟英文就会遇到 1 次" },
-      apple: { rank: 2680, pos: "n.", meaning: "苹果", registers: { spoken: 52, media: 38, academic: 10 }, rate: "每听 16 分钟日常对话或播客约遇到 1 次" },
-      awesome: { rank: 2150, pos: "adj.", meaning: "极好的，棒极了；令人惊叹的", registers: { spoken: 76, media: 20, academic: 4 }, rate: "美式日常口语极高频赞美词，每听 12 分钟遇到 1 次" },
-      literally: { rank: 1680, pos: "adv.", meaning: "字面上地；简直（美式口语强调词）", registers: { spoken: 74, media: 20, academic: 6 }, rate: "美剧/播客口语高频词，每听 11 分钟遇到 1 次" },
-      definitely: { rank: 1390, pos: "adv.", meaning: "肯定地，绝对地", registers: { spoken: 75, media: 20, academic: 5 }, rate: "日常对话肯定回应最高频词，每听 10 分钟遇到 1 次" },
-      obviously: { rank: 1450, pos: "adv.", meaning: "显然，明显地", registers: { spoken: 72, media: 21, academic: 7 }, rate: "访谈/播客口语高频衔接词，每听 10 分钟遇到 1 次" },
-      actually: { rank: 465, pos: "adv.", meaning: "实际上，其实（口语修正/引出观点）", registers: { spoken: 76, media: 18, academic: 6 }, rate: "每听 6 分钟日常对话就会遇到 1 次" },
-      basically: { rank: 1520, pos: "adv.", meaning: "基本上，说白了", registers: { spoken: 78, media: 16, academic: 6 }, rate: "美式口语解释说明最高频词，每听 10 分钟遇到 1 次" },
-      eventually: { rank: 1120, pos: "adv.", meaning: "最终，终于", registers: { spoken: 49, media: 35, academic: 16 }, rate: "每听 9 分钟故事或访谈约遇到 1 次" },
-      perspective: { rank: 2340, pos: "n.", meaning: "视角，观点；透视法", registers: { spoken: 46, media: 28, academic: 26 }, rate: "深度播客与职场讨论高频词，每听 15 分钟遇到 1 次" },
-      ambiguous: { rank: 6850, pos: "adj.", meaning: "模棱两可的，含糊不清的", registers: { spoken: 26, media: 32, academic: 42 }, rate: "每听 1.5 小时深度访谈约遇到 1 次" },
-      ephemeral: { rank: 16420, pos: "adj.", meaning: "短暂的，转瞬即逝的", registers: { spoken: 14, media: 36, academic: 50 }, rate: "每听 9 小时以上英文内容才可能遇到 1 次" },
       good: { rank: 110, pos: "adj.", meaning: "好的，优秀的；愉快的", registers: { spoken: 68, media: 25, academic: 7 }, rate: "日常对话最高频形容词，每听 2 分钟遇到 1 次" },
+      actually: { rank: 465, pos: "adv.", meaning: "实际上，其实（口语修正/引出观点）", registers: { spoken: 76, media: 18, academic: 6 }, rate: "每听 6 分钟日常对话就会遇到 1 次" },
       happy: { rank: 580, pos: "adj.", meaning: "快乐的，幸福的；乐意的", registers: { spoken: 65, media: 28, academic: 7 }, rate: "每听 7 分钟日常对话或影视就会遇到 1 次" },
-      sun: { rank: 1240, pos: "n.", meaning: "太阳，阳光", registers: { spoken: 44, media: 42, academic: 14 }, rate: "每听 10 分钟英文节目或对话约遇到 1 次" }
+      sun: { rank: 1240, pos: "n.", meaning: "太阳，阳光", registers: { spoken: 44, media: 42, academic: 14 }, rate: "每听 10 分钟英文节目或对话约遇到 1 次" },
+      awesome: { rank: 2150, pos: "adj.", meaning: "极好的，棒极了；令人惊叹的", registers: { spoken: 76, media: 20, academic: 4 }, rate: "美式日常口语极高频赞美词，每听 12 分钟遇到 1 次" },
+      perspective: { rank: 2340, pos: "n.", meaning: "视角，观点；透视法", registers: { spoken: 46, media: 28, academic: 26 }, rate: "深度播客与职场讨论高频词，每听 15 分钟遇到 1 次" },
+      apple: { rank: 2680, pos: "n.", meaning: "苹果", registers: { spoken: 52, media: 38, academic: 10 }, rate: "每听 16 分钟日常对话或播客约遇到 1 次" },
+      ambiguous: { rank: 6850, pos: "adj.", meaning: "模棱两可的，含糊不清的", registers: { spoken: 26, media: 32, academic: 42 }, rate: "每听 1.5 小时深度访谈约遇到 1 次" },
+      ephemeral: { rank: 16420, pos: "adj.", meaning: "短暂的，转瞬即逝的", registers: { spoken: 14, media: 36, academic: 50 }, rate: "每听 9 小时以上英文内容才可能遇到 1 次" }
     };
 
-    // ==================== 2. 精选 COCA + 真实语境深度数据库 ====================
+    // ==================== 2. 精选多语境深度数据库 ====================
     const WORD_DATABASE = {
       sustainable: {
         word: "sustainable",
@@ -508,47 +322,16 @@
         registers: { spoken: 44, media: 32, academic: 24 },
         listeningRate: "每听 15 分钟英文播客或访谈约遇到 1 次",
         chunks: [
-          {
-            text: "environmentally sustainable",
-            meaning: "环境可持续的；环保的",
-            linkingTip: "environmentally 尾部 /li/ 与 /sə/ 平滑衔接，重音在 -stain-",
-            clipIndex: 0
-          },
-          {
-            text: "sustainable growth",
-            meaning: "可持续增长",
-            linkingTip: "sustainable 词尾 /bl/ 浊化轻读，迅速过渡到 growth",
-            clipIndex: 1
-          },
-          {
-            text: "in the long run, it's not sustainable",
-            meaning: "从长远来看，这是不可持续的",
-            linkingTip: "in the long run 连读成 /ɪnðə lɒŋ rʌn/，it's not 发生失爆",
-            clipIndex: 2
-          }
+          { text: "environmentally sustainable", meaning: "环境可持续的；环保的", linkingTip: "environmentally 尾部 /li/ 与 /sə/ 平滑衔接，重音在 -stain-", clipIndex: 0 },
+          { text: "sustainable growth", meaning: "可持续增长", linkingTip: "sustainable 词尾 /bl/ 浊化轻读，迅速过渡到 growth", clipIndex: 1 },
+          { text: "in the long run, it's not sustainable", meaning: "从长远来看，这是不可持续的", linkingTip: "in the long run 连读成 /ɪnðə lɒŋ rʌn/，it's not 发生失爆", clipIndex: 2 }
         ],
         clips: [
-          {
-            source: "TED Talks · 气候与商业访谈",
-            speaker: "US Accent · 正常语速",
-            transcript: "We need to build supply chains that are both profitable and environmentally sustainable for the next decade.",
-            translation: "我们需要在未来十年内建立既盈利又环保可持续的供应链。"
-          },
-          {
-            source: "Bloomberg Podcast · 经济观察",
-            speaker: "US Accent · 访谈对话",
-            transcript: "Investors are no longer looking for quick wins; they want to see steady, sustainable growth.",
-            translation: "投资者不再只看短期暴利，他们希望看到稳健且可持续的增长。"
-          },
-          {
-            source: "BBC Worklife · 职场深度对谈",
-            speaker: "UK Accent · 自然口语",
-            transcript: "Working seventy hours a week might get the project done, but in the long run, it's not sustainable.",
-            translation: "每周工作70小时也许能做完项目，但从长远来看，这是不可持续的。"
-          }
+          { source: "TED Talks · 气候与商业访谈", speaker: "US Accent · 正常语速", transcript: "We need to build supply chains that are both profitable and environmentally sustainable for the next decade.", translation: "我们需要在未来十年内建立既盈利又环保可持续的供应链。" },
+          { source: "Bloomberg Podcast · 经济观察", speaker: "US Accent · 访谈对话", transcript: "Investors are no longer looking for quick wins; they want to see steady, sustainable growth.", translation: "投资者不再只看短期暴利，他们希望看到稳健且可持续的增长。" },
+          { source: "BBC Worklife · 职场深度对谈", speaker: "UK Accent · 自然口语", transcript: "Working seventy hours a week might get the project done, but in the long run, it's not sustainable.", translation: "每周工作70小时也许能做完项目，但从长远来看，这是不可持续的。" }
         ]
       },
-
       figure: {
         word: "figure",
         lemma: "figure",
@@ -559,47 +342,16 @@
         registers: { spoken: 68, media: 22, academic: 10 },
         listeningRate: "每看 4 分钟美剧或日常对话就会遇到 1 次",
         chunks: [
-          {
-            text: "figure it out",
-            meaning: "想办法解决；弄明白（口语最高频）",
-            linkingTip: "美音连读为 /ˈfɪɡjər ɪˈdaʊt/，t 浊化为轻弹音 /d/",
-            clipIndex: 0
-          },
-          {
-            text: "I figure...",
-            meaning: "我寻思；我估计（美式口语常用）",
-            linkingTip: "I 与 figure 之间无停顿，语调平稳下沉",
-            clipIndex: 1
-          },
-          {
-            text: "go figure",
-            meaning: "真搞不懂；谁知道呢（感叹短语）",
-            linkingTip: "go 略微拉长，figure 降调收尾表示无奈或惊讶",
-            clipIndex: 2
-          }
+          { text: "figure it out", meaning: "想办法解决；弄明白（口语最高频）", linkingTip: "美音连读为 /ˈfɪɡjər ɪˈdaʊt/，t 浊化为轻弹音 /d/", clipIndex: 0 },
+          { text: "I figure...", meaning: "我寻思；我估计（美式口语常用）", linkingTip: "I 与 figure 之间无停顿，语调平稳下沉", clipIndex: 1 },
+          { text: "go figure", meaning: "真搞不懂；谁知道呢（感叹短语）", linkingTip: "go 略微拉长，figure 降调收尾表示无奈或惊讶", clipIndex: 2 }
         ],
         clips: [
-          {
-            source: "Modern Family · 美剧日常对白",
-            speaker: "US Accent · 快速连读",
-            transcript: "Don't panic yet—give me ten minutes and I promise we'll figure it out together.",
-            translation: "先别慌——给我十分钟，我保证我们能一起想出办法。"
-          },
-          {
-            source: "NPR Interview · 创业者播客",
-            speaker: "US Accent · 随性口语",
-            transcript: "I figure if we launch the beta version this Friday, we'll have real user feedback by Monday.",
-            translation: "我估计如果我们这周五上线测试版，周一就能拿到真实用户反馈了。"
-          },
-          {
-            source: "The Daily Podcast · 科技评论",
-            speaker: "US Accent · 评论口吻",
-            transcript: "The app crashed right after the big update, yet their stock price went up. Go figure!",
-            translation: "大更新后应用直接崩溃了，可他们的股价居然涨了。真搞不懂！"
-          }
+          { source: "Modern Family · 美剧日常对白", speaker: "US Accent · 快速连读", transcript: "Don't panic yet—give me ten minutes and I promise we'll figure it out together.", translation: "先别慌——给我十分钟，我保证我们能一起想出办法。" },
+          { source: "NPR Interview · 创业者播客", speaker: "US Accent · 随性口语", transcript: "I figure if we launch the beta version this Friday, we'll have real user feedback by Monday.", translation: "我估计如果我们这周五上线测试版，周一就能拿到真实用户反馈了。" },
+          { source: "The Daily Podcast · 科技评论", speaker: "US Accent · 评论口吻", transcript: "The app crashed right after the big update, yet their stock price went up. Go figure!", translation: "大更新后应用直接崩溃了，可他们的股价居然涨了。真搞不懂！" }
         ]
       },
-
       commit: {
         word: "commit",
         lemma: "commit",
@@ -610,47 +362,16 @@
         registers: { spoken: 48, media: 32, academic: 20 },
         listeningRate: "每听 10 分钟职场或访谈播客约遇到 1 次",
         chunks: [
-          {
-            text: "commit to doing something",
-            meaning: "承诺致力于做某事（职场/口语高频）",
-            linkingTip: "commit to 发生叠合连读，只发一个 /t/ 音：/kəˈmɪtə/",
-            clipIndex: 0
-          },
-          {
-            text: "fully committed",
-            meaning: "全身心投入的；坚定的",
-            linkingTip: "美音 committed 中间 t 浊化为轻弹音 /d/",
-            clipIndex: 1
-          },
-          {
-            text: "commit a mistake",
-            meaning: "犯错",
-            linkingTip: "commit a 连读为 /kəˈmɪt ə/",
-            clipIndex: 2
-          }
+          { text: "commit to doing something", meaning: "承诺致力于做某事（职场/口语高频）", linkingTip: "commit to 发生叠合连读，只发一个 /t/ 音：/kəˈmɪtə/", clipIndex: 0 },
+          { text: "fully committed", meaning: "全身心投入的；坚定的", linkingTip: "美音 committed 中间 t 浊化为轻弹音 /d/", clipIndex: 1 },
+          { text: "commit a mistake", meaning: "犯错", linkingTip: "commit a 连读为 /kəˈmɪt ə/", clipIndex: 2 }
         ],
         clips: [
-          {
-            source: "HBR IdeaCast · 领导力访谈",
-            speaker: "US Accent · 职场对话",
-            transcript: "Before you commit to building a new feature, make sure customers actually want it.",
-            translation: "在你决定投入开发一个新功能之前，先确保客户真的需要它。"
-          },
-          {
-            source: "ESPN Podcast · 运动员专访",
-            speaker: "US Accent · 访谈口语",
-            transcript: "You can tell she's fully committed to winning the championship this season.",
-            translation: "你看得出来她这个赛季全身心投入到争夺总冠军中。"
-          },
-          {
-            source: "BBC 6 Minute English · 英语播客",
-            speaker: "UK Accent · 清晰英音",
-            transcript: "Everyone can commit a mistake when working under extreme pressure.",
-            translation: "在极端压力下工作时，每个人都可能会犯错。"
-          }
+          { source: "HBR IdeaCast · 领导力访谈", speaker: "US Accent · 职场对话", transcript: "Before you commit to building a new feature, make sure customers actually want it.", translation: "在你决定投入开发一个新功能之前，先确保客户真的需要它。" },
+          { source: "ESPN Podcast · 运动员专访", speaker: "US Accent · 访谈口语", transcript: "You can tell she's fully committed to winning the championship this season.", translation: "你看得出来她这个赛季全身心投入到争夺总冠军中。" },
+          { source: "BBC 6 Minute English · 英语播客", speaker: "UK Accent · 清晰英音", transcript: "Everyone can commit a mistake when working under extreme pressure.", translation: "在极端压力下工作时，每个人都可能会犯错。" }
         ]
       },
-
       address: {
         word: "address",
         lemma: "address",
@@ -661,47 +382,16 @@
         registers: { spoken: 43, media: 31, academic: 26 },
         listeningRate: "每听 8 分钟英文新闻或会议就会遇到 1 次",
         chunks: [
-          {
-            text: "address the issue",
-            meaning: "解决/处理这个问题（极高频搭配）",
-            linkingTip: "the 在元音 issue 前读 /ði/，平滑滑入 /ˈɪʃuː/",
-            clipIndex: 0
-          },
-          {
-            text: "address your concerns",
-            meaning: "回应你的顾虑",
-            linkingTip: "重音在 -dress，your 弱读为 /jər/",
-            clipIndex: 1
-          },
-          {
-            text: "keynote address",
-            meaning: "主旨演讲",
-            linkingTip: "作名词“演讲”时英美音均常重读第二音节",
-            clipIndex: 2
-          }
+          { text: "address the issue", meaning: "解决/处理这个问题（极高频搭配）", linkingTip: "the 在元音 issue 前读 /ði/，平滑滑入 /ˈɪʃuː/", clipIndex: 0 },
+          { text: "address your concerns", meaning: "回应你的顾虑", linkingTip: "重音在 -dress，your 弱读为 /jər/", clipIndex: 1 },
+          { text: "keynote address", meaning: "主旨演讲", linkingTip: "作名词“演讲”时英美音均常重读第二音节", clipIndex: 2 }
         ],
         clips: [
-          {
-            source: "TechCrunch Podcast · 产品复盘",
-            speaker: "US Accent · 商业对话",
-            transcript: "The engineering team pushed an overnight patch to address the issue immediately.",
-            translation: "工程团队连夜推送了一个补丁，立即解决了这个问题。"
-          },
-          {
-            source: "NPR Morning Edition · 公共对话",
-            speaker: "US Accent · 访谈对话",
-            transcript: "Let me take a moment to directly address your concerns about data privacy.",
-            translation: "请允许我花点时间直接回应大家对数据隐私的顾虑。"
-          },
-          {
-            source: "Apple Event · 发布会开场",
-            speaker: "US Accent · 演讲口吻",
-            transcript: "Thank you all for joining us for today's opening keynote address.",
-            translation: "感谢各位参加今天的主旨演讲。"
-          }
+          { source: "TechCrunch Podcast · 产品复盘", speaker: "US Accent · 商业对话", transcript: "The engineering team pushed an overnight patch to address the issue immediately.", translation: "工程团队连夜推送了一个补丁，立即解决了这个问题。" },
+          { source: "NPR Morning Edition · 公共对话", speaker: "US Accent · 访谈对话", transcript: "Let me take a moment to directly address your concerns about data privacy.", translation: "请允许我花点时间直接回应大家对数据隐私的顾虑。" },
+          { source: "Apple Event · 发布会开场", speaker: "US Accent · 演讲口吻", transcript: "Thank you all for joining us for today's opening keynote address.", translation: "感谢各位参加今天的主旨演讲。" }
         ]
       },
-
       vulnerable: {
         word: "vulnerable",
         lemma: "vulnerable",
@@ -712,47 +402,16 @@
         registers: { spoken: 46, media: 31, academic: 23 },
         listeningRate: "每听 20 分钟心理/文化类播客约遇到 1 次",
         chunks: [
-          {
-            text: "feel vulnerable",
-            meaning: "感到脆弱 / 没有安全感",
-            linkingTip: "vulnerable 注意首音节 /vʌl/，中间 /nə/ 极轻",
-            clipIndex: 0
-          },
-          {
-            text: "vulnerable to...",
-            meaning: "容易受到……的攻击/影响",
-            linkingTip: "to 在句中弱读为 /tə/",
-            clipIndex: 1
-          },
-          {
-            text: "be open and vulnerable",
-            meaning: "坦诚并卸下防备（心理访谈高频）",
-            linkingTip: "open and 连读为 /ˈoʊpən ən/，d 音省略",
-            clipIndex: 2
-          }
+          { text: "feel vulnerable", meaning: "感到脆弱 / 没有安全感", linkingTip: "vulnerable 注意首音节 /vʌl/，中间 /nə/ 极轻", clipIndex: 0 },
+          { text: "vulnerable to...", meaning: "容易受到……的攻击/影响", linkingTip: "to 在句中弱读为 /tə/", clipIndex: 1 },
+          { text: "be open and vulnerable", meaning: "坦诚并卸下防备（心理访谈高频）", linkingTip: "open and 连读为 /ˈoʊpən ən/，d 音省略", clipIndex: 2 }
         ],
         clips: [
-          {
-            source: "TED Talks · Brené Brown 演讲",
-            speaker: "US Accent · 情感演讲",
-            transcript: "When we allow ourselves to feel vulnerable, that is actually where real courage begins.",
-            translation: "当我们允许自己感到脆弱时，那恰恰才是真正勇气的开始。"
-          },
-          {
-            source: "BBC News · 网络安全报道",
-            speaker: "UK Accent · 新闻播报",
-            transcript: "Outdated software leaves millions of personal devices vulnerable to cyberattacks.",
-            translation: "过时的软件使数百万台个人设备容易受到网络攻击。"
-          },
-          {
-            source: "Huberman Lab · 深度对谈播客",
-            speaker: "US Accent · 访谈对话",
-            transcript: "Strong teams are built when leaders are willing to be open and vulnerable about their mistakes.",
-            translation: "当领导者愿意对自己的错误保持坦诚并卸下防备时，强大的团队才会建立起来。"
-          }
+          { source: "TED Talks · 情感演讲", speaker: "US Accent · 情感演讲", transcript: "When we allow ourselves to feel vulnerable, that is actually where real courage begins.", translation: "当我们允许自己感到脆弱时，那恰恰才是真正勇气的开始。" },
+          { source: "BBC News · 网络安全报道", speaker: "UK Accent · 新闻播报", transcript: "Outdated software leaves millions of personal devices vulnerable to cyberattacks.", translation: "过时的软件使数百万台个人设备容易受到网络攻击。" },
+          { source: "Huberman Lab · 深度对谈播客", speaker: "US Accent · 访谈对话", transcript: "Strong teams are built when leaders are willing to be open and vulnerable about their mistakes.", translation: "当领导者愿意对自己的错误保持坦诚并卸下防备时，强大的团队才会建立起来。" }
         ]
       },
-
       ubiquitous: {
         word: "ubiquitous",
         lemma: "ubiquitous",
@@ -763,47 +422,16 @@
         registers: { spoken: 14, media: 36, academic: 50 },
         listeningRate: "每听 4.5 小时英文内容才可能遇到 1 次",
         chunks: [
-          {
-            text: "become ubiquitous",
-            meaning: "变得无处不在 / 普及开来",
-            linkingTip: "重音在第二音节 -biq- /ˈbɪk/，词尾 -tous 弱读为 /təs/",
-            clipIndex: 0
-          },
-          {
-            text: "ubiquitous presence",
-            meaning: "无所不在的身影",
-            linkingTip: "s 音平滑衔接 presence 首音 /p/",
-            clipIndex: 1
-          },
-          {
-            text: "almost ubiquitous in modern life",
-            meaning: "在现代生活中几乎无处不在",
-            linkingTip: "ubiquitous in 连读为 /juːˈbɪkwɪtəs ɪn/",
-            clipIndex: 2
-          }
+          { text: "become ubiquitous", meaning: "变得无处不在 / 普及开来", linkingTip: "重音在第二音节 -biq- /ˈbɪk/，词尾 -tous 弱读为 /təs/", clipIndex: 0 },
+          { text: "ubiquitous presence", meaning: "无所不在的身影", linkingTip: "s 音平滑衔接 presence 首音 /p/", clipIndex: 1 },
+          { text: "almost ubiquitous in modern life", meaning: "在现代生活中几乎无处不在", linkingTip: "ubiquitous in 连读为 /juːˈbɪkwɪtəs ɪn/", clipIndex: 2 }
         ],
         clips: [
-          {
-            source: "The Economist · 科技专栏音频",
-            speaker: "UK Accent · 正式分析",
-            transcript: "Over the past decade, contactless payments have become ubiquitous across major cities.",
-            translation: "在过去十年里，非接触式支付在各大城市已变得无处不在。"
-          },
-          {
-            source: "Wired Tech Review · 深度报道",
-            speaker: "US Accent · 评论解说",
-            transcript: "Despite its ubiquitous presence, few users understand how the recommendation algorithm works.",
-            translation: "尽管它无处不在，但很少有用户真正了解推荐算法是如何运作的。"
-          },
-          {
-            source: "Academic Lecture · 社会学导论",
-            speaker: "US Accent · 课堂讲授",
-            transcript: "Plastic packaging is almost ubiquitous in modern life, creating severe recycling challenges.",
-            translation: "塑料包装在现代生活中几乎无处不在，带来了严峻的回收挑战。"
-          }
+          { source: "The Economist · 科技专栏音频", speaker: "UK Accent · 正式分析", transcript: "Over the past decade, contactless payments have become ubiquitous across major cities.", translation: "在过去十年里，非接触式支付在各大城市已变得无处不在。" },
+          { source: "Wired Tech Review · 深度报道", speaker: "US Accent · 评论解说", transcript: "Despite its ubiquitous presence, few users understand how the recommendation algorithm works.", translation: "尽管它无处不在，但很少有用户真正了解推荐算法是如何运作的。" },
+          { source: "Academic Lecture · 社会学导论", speaker: "US Accent · 课堂讲授", transcript: "Plastic packaging is almost ubiquitous in modern life, creating severe recycling challenges.", translation: "塑料包装在现代生活中几乎无处不在，带来了严峻的回收挑战。" }
         ]
       },
-
       serendipity: {
         word: "serendipity",
         lemma: "serendipity",
@@ -814,49 +442,18 @@
         registers: { spoken: 22, media: 45, academic: 33 },
         listeningRate: "每听 12 小时以上英文内容才可能遇到 1 次",
         chunks: [
-          {
-            text: "pure serendipity",
-            meaning: "纯粹的机缘巧合",
-            linkingTip: "五音节词，主重音在 -dip- /ˈdɪp/，t 音美音常轻弹",
-            clipIndex: 0
-          },
-          {
-            text: "a stroke of serendipity",
-            meaning: "一次意外的好运",
-            linkingTip: "stroke of 连读为 /stroʊk əv/",
-            clipIndex: 1
-          },
-          {
-            text: "leave room for serendipity",
-            meaning: "为不期而遇的惊喜留出空间",
-            linkingTip: "room for 连读流畅，for 弱读为 /fər/",
-            clipIndex: 2
-          }
+          { text: "pure serendipity", meaning: "纯粹的机缘巧合", linkingTip: "五音节词，主重音在 -dip- /ˈdɪp/，t 音美音常轻弹", clipIndex: 0 },
+          { text: "a stroke of serendipity", meaning: "一次意外的好运", linkingTip: "stroke of 连读为 /stroʊk əv/", clipIndex: 1 },
+          { text: "leave room for serendipity", meaning: "为不期而遇的惊喜留出空间", linkingTip: "room for 连读流畅，for 弱读为 /fər/", clipIndex: 2 }
         ],
         clips: [
-          {
-            source: "Creative Pep Talk · 设计师播客",
-            speaker: "US Accent · 故事分享",
-            transcript: "Meeting my co-founder at that tiny coffee shop in Tokyo was pure serendipity.",
-            translation: "在东京那家小咖啡馆遇到我的联合创始人纯粹是机缘巧合。"
-          },
-          {
-            source: "The New Yorker · 文化随笔朗读",
-            speaker: "US Accent · 文学朗读",
-            transcript: "Penicillin was discovered through a stroke of serendipity rather than a rigid lab plan.",
-            translation: "青霉素的发现源于一次意外的机缘巧合，而非死板的实验室计划。"
-          },
-          {
-            source: "Tim Ferriss Show · 深度访谈",
-            speaker: "US Accent · 慢速思考",
-            transcript: "If you schedule every single minute of your day, you don't leave room for serendipity.",
-            translation: "如果你把一天中的每一分钟都排满，你就不会给意外的惊喜留下空间。"
-          }
+          { source: "Creative Pep Talk · 设计师播客", speaker: "US Accent · 故事分享", transcript: "Meeting my co-founder at that tiny coffee shop in Tokyo was pure serendipity.", translation: "在东京那家小咖啡馆遇到我的联合创始人纯粹是机缘巧合。" },
+          { source: "The New Yorker · 文化随笔朗读", speaker: "US Accent · 文学朗读", transcript: "Penicillin was discovered through a stroke of serendipity rather than a rigid lab plan.", translation: "青霉素的发现源于一次意外的机缘巧合，而非死板的实验室计划。" },
+          { source: "Tim Ferriss Show · 深度访谈", speaker: "US Accent · 慢速思考", transcript: "If you schedule every single minute of your day, you don't leave room for serendipity.", translation: "如果你把一天中的每一分钟都排满，你就不会给意外的惊喜留下空间。" }
         ]
       }
     };
 
-    // 常见词形变化映射表
     const INFLECTION_MAP = {
       sustainability: "sustainable",
       sustainably: "sustainable",
@@ -879,12 +476,12 @@
       serendipitous: "serendipity"
     };
 
-    // ==================== 2. 本地存储与 SM-2 记忆状态管理 ====================
-    const STORAGE_KEY_USER = "max_coca_user_v3";
+    // ==================== 3. 本地存储与状态初始化 ====================
+    const STORAGE_KEY_USER = "cocamax_user_v1";
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     function getDeckStorageKey(user) {
-      return user ? `max_coca_deck_${user.email}` : "max_coca_deck_guest";
+      return user ? `cocamax_deck_${user.email}` : "cocamax_deck_guest";
     }
 
     function getInitialDefaultDeck() {
@@ -984,7 +581,7 @@
       refreshDueIndicators();
     }
 
-    // ==================== 3. SM-2 间隔重复算法与提醒 ====================
+    // ==================== 4. SM-2 间隔重复算法 ====================
     function getDueItems() {
       const now = Date.now();
       return state.savedDeck.filter(item => (item.nextReviewAt || 0) <= now);
@@ -1088,7 +685,7 @@
       showToast("已将单词本设为到期状态，SM-2 复习提醒已激活");
     }
 
-    // ==================== 4. Spaced Repetition 复习弹窗 ====================
+    // ==================== 5. 间隔复习弹窗交互 ====================
     function openReviewModal() {
       let dueList = getDueItems();
       if (dueList.length === 0) {
@@ -1155,9 +752,7 @@
         progressEl.textContent = "本轮完成";
         bodyEl.innerHTML = `
           <div class="text-center py-6 space-y-4">
-            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 font-extrabold text-xl flex items-center justify-center mx-auto">
-              ✓
-            </div>
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 font-extrabold text-xl flex items-center justify-center mx-auto">✓</div>
             <div>
               <h3 class="text-lg font-extrabold text-slate-900">本轮间隔复习已全部完成</h3>
               <p class="text-xs text-slate-600 mt-1">刚刚巩固了 <strong class="text-indigo-600">${completedCount}</strong> 个高频词块，系统已自动为你排好下次复习节点。</p>
@@ -1186,15 +781,13 @@
 
           <div class="bg-slate-900 text-white rounded-2xl p-5 text-center space-y-3">
             <div class="text-xs text-slate-400">先听发音或朗读词块，回忆它在真实英语场景里的含义：</div>
-            <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-amber-300">
-              ${item.text}
-            </div>
+            <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-amber-300">${item.text}</div>
             <div class="flex items-center justify-center gap-2 pt-1">
-              <button onclick="speakText('${item.text.replace(/'/g, "\\'")}', 0.95)" class="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+              <button onclick="speakText('${item.text.replace(/'/g, "\\'")}', 0.95, 'en-US')" class="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
                 <span>🔊 听词块发音</span>
               </button>
               ${item.sampleSentence ? `
-                <button onclick="speakText('${item.sampleSentence.replace(/'/g, "\\'")}', 0.9)" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-700 transition cursor-pointer">
+                <button onclick="speakText('${item.sampleSentence.replace(/'/g, "\\'")}', 0.9, 'en-US')" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-700 transition cursor-pointer">
                   <span>🎧 盲听原句语境</span>
                 </button>
               ` : ''}
@@ -1216,9 +809,7 @@
                 </div>
               ` : ''}
               ${item.sampleSentence ? `
-                <div class="text-xs text-slate-600 italic pt-1 border-t border-slate-200/70">
-                  “${item.sampleSentence}”
-                </div>
+                <div class="text-xs text-slate-600 italic pt-1 border-t border-slate-200/70">“${item.sampleSentence}”</div>
               ` : ''}
               <div class="pt-1 flex items-center justify-between">
                 <a href="https://youglish.com/pronounce/${encodeURIComponent(item.word)}/english" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-600 hover:underline">
@@ -1256,7 +847,7 @@
       `;
     }
 
-    // ==================== 5. 账号登录与个人单词本切换 ====================
+    // ==================== 6. 账号登录管理 ====================
     function renderAuthHeader() {
       const desktopArea = document.getElementById("desktop-auth-area");
       const mobileBtn = document.getElementById("mobile-auth-btn");
@@ -1380,7 +971,6 @@
         localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(userProfile));
       } catch (err) {}
 
-      // 若该账号尚无保存数据，继承当前正在查看的收藏列表
       const existingRaw = localStorage.getItem(getDeckStorageKey(userProfile));
       if (existingRaw) {
         state.savedDeck = JSON.parse(existingRaw);
@@ -1425,7 +1015,52 @@
       showToast("已退出账号，切换为访客单词本");
     }
 
-    // 实时调用 Free Dictionary API + Datamuse 真实语料百万词频 API 构建任意单词完整数据
+    // ==================== 7. 词频检索与词形归一化 ====================
+    function normalizeToLemma(raw) {
+      const cleaned = raw.trim().toLowerCase().replace(/[^a-z'-]/g, "");
+      if (!cleaned) return { lemma: "", mappedFrom: null };
+      if (WORD_DATABASE[cleaned] || REAL_COCA_RANKS[cleaned]) return { lemma: cleaned, mappedFrom: null };
+      if (INFLECTION_MAP[cleaned]) return { lemma: INFLECTION_MAP[cleaned], mappedFrom: cleaned };
+
+      if (cleaned.endsWith("ies") && cleaned.length > 4) {
+        const candidate = cleaned.slice(0, -3) + "y";
+        if (WORD_DATABASE[candidate] || REAL_COCA_RANKS[candidate]) return { lemma: candidate, mappedFrom: cleaned };
+      }
+      if (cleaned.endsWith("ied") && cleaned.length > 4) {
+        const candidate = cleaned.slice(0, -3) + "y";
+        if (WORD_DATABASE[candidate] || REAL_COCA_RANKS[candidate]) return { lemma: candidate, mappedFrom: cleaned };
+      }
+      if (cleaned.endsWith("ing") && cleaned.length > 5) {
+        const stem = cleaned.slice(0, -3);
+        const candidates = [stem, stem + "e", stem.slice(0, -1)];
+        for (const c of candidates) {
+          if (WORD_DATABASE[c] || REAL_COCA_RANKS[c]) return { lemma: c, mappedFrom: cleaned };
+        }
+      }
+      if (cleaned.endsWith("ed") && cleaned.length > 4) {
+        const stem = cleaned.slice(0, -2);
+        const candidates = [stem, stem + "e", cleaned.slice(0, -1)];
+        for (const c of candidates) {
+          if (WORD_DATABASE[c] || REAL_COCA_RANKS[c]) return { lemma: c, mappedFrom: cleaned };
+        }
+      }
+      if (cleaned.endsWith("s") && !cleaned.endsWith("ss") && cleaned.length > 3) {
+        const candidate = cleaned.slice(0, -1);
+        if (WORD_DATABASE[candidate] || REAL_COCA_RANKS[candidate]) return { lemma: candidate, mappedFrom: cleaned };
+      }
+
+      return { lemma: cleaned, mappedFrom: null };
+    }
+
+    function extractChunkFromSentence(sentence, targetWord) {
+      const words = sentence.replace(/[^a-zA-Z\s'-]/g, " ").split(/\s+/).filter(Boolean);
+      const idx = words.findIndex(w => w.toLowerCase().includes(targetWord.toLowerCase()));
+      if (idx === -1) return words.slice(0, 4).join(" ") || targetWord;
+      const start = Math.max(0, idx - 1);
+      const end = Math.min(words.length, idx + 3);
+      return words.slice(start, end).join(" ");
+    }
+
     async function fetchAndBuildRealWordEntry(cleanWord) {
       const known = REAL_COCA_RANKS[cleanWord];
       let phonetic = "";
@@ -1434,7 +1069,6 @@
       let realExamples = [];
       let realFreqPerMillion = null;
 
-      // 并行请求：1. Free Dictionary 真实音标/释义/例句  2. Datamuse 真实英语语料库百万词频 (md=f)
       const [dictResult, freqResult] = await Promise.allSettled([
         fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanWord)}`).then(r => r.ok ? r.json() : null),
         fetch(`https://api.datamuse.com/words?sp=${encodeURIComponent(cleanWord)}&md=f&max=1`).then(r => r.ok ? r.json() : null)
@@ -1477,16 +1111,13 @@
       if (!phonetic) phonetic = `/${cleanWord}/`;
       if (!meaning) meaning = "真实英语语料词条（点击右侧 YouGlish 查看母语者原声用法）";
 
-      // 根据真实百万词频 (Zipf 分布公式) 计算精准且各不相同的 COCA 排名
       let rank;
       if (known) {
         rank = known.rank;
       } else if (realFreqPerMillion !== null && realFreqPerMillion > 0) {
-        // 真实英语语料 Zipf 映射：f=1000+ -> Top 150; f=100 -> ~#950; f=20 -> ~#3,400; f=5 -> ~#8,800; f=1 -> ~#16,500
         const estimated = Math.round(48000 / Math.pow(realFreqPerMillion + 0.6, 0.82));
         rank = Math.max(85, Math.min(19850, estimated));
       } else {
-        // 极少数生僻词兜底（加入字母哈希微调，避免所有生僻词数字完全雷同）
         const hashOffset = cleanWord.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 430;
         rank = (realExamples.length >= 2 ? 6200 : 14800) + hashOffset;
       }
@@ -1504,14 +1135,14 @@
       const listeningRate = known
         ? known.rate
         : rank <= 500
-          ? `每听 4–6 分钟日常对话或播客就会遇到 1 次`
+          ? "每听 4–6 分钟日常对话或播客就会遇到 1 次"
           : rank <= 1500
-            ? `每听 9–12 分钟英文播客或影视约遇到 1 次`
+            ? "每听 9–12 分钟英文播客或影视约遇到 1 次"
             : rank <= 4000
-              ? `每听 18–25 分钟英文访谈约遇到 1 次`
+              ? "每听 18–25 分钟英文访谈约遇到 1 次"
               : rank <= 9000
-                ? `每听 1–2 小时深度英文节目约遇到 1 次`
-                : `每听 6 小时以上英文内容才可能遇到 1 次`;
+                ? "每听 1–2 小时深度英文节目约遇到 1 次"
+                : "每听 6 小时以上英文内容才可能遇到 1 次";
 
       const chunks = (known && known.chunks)
         ? known.chunks.map((c, idx) => ({ ...c, clipIndex: idx }))
@@ -1525,7 +1156,118 @@
             {
               text: realExamples[1] ? extractChunkFromSentence(realExamples[1], cleanWord) : `hear "${cleanWord}" on YouGlish`,
               meaning: "母语者真实语流表达",
-    // ==================== 8. 语音合成 (Web Speech API 美音/英音精准选声) ====================
+              linkingTip: "关注连读衔接处，先盲听再对照字幕跟读",
+              clipIndex: 1
+            }
+          ];
+
+      const clips = [
+        {
+          source: realExamples[0] ? "词典真实例句 · 语境一" : "YouGlish 真实语境 · 场景一",
+          speaker: "US Accent · 正常语速",
+          transcript: realExamples[0] || `In everyday English conversation, people naturally use "${cleanWord}" when expressing this idea.`,
+          translation: "点击右侧 YouGlish 按钮可查看母语者在真实视频中的发音与语境。"
+        },
+        {
+          source: realExamples[1] ? "词典真实例句 · 语境二" : "YouGlish 真实语境 · 场景二",
+          speaker: "UK / US Accent · 自然口语",
+          transcript: realExamples[1] || `Listening to how native speakers pronounce "${cleanWord}" in context helps build instant recognition.`,
+          translation: "建议先开启盲听模式听辨重音，再打开 YouGlish 对比不同口音。"
+        }
+      ];
+
+      return {
+        word: cleanWord,
+        lemma: cleanWord,
+        phonetic,
+        pos,
+        meaning,
+        rank,
+        registers,
+        listeningRate,
+        chunks,
+        clips
+      };
+    }
+
+    async function executeSearch() {
+      const input = document.getElementById("search-input");
+      const rawValue = input.value.trim();
+      if (!rawValue) {
+        showToast("请输入要分析的英文单词");
+        return;
+      }
+
+      const { lemma, mappedFrom } = normalizeToLemma(rawValue);
+      if (!lemma) {
+        showToast("请输入有效的英文字母");
+        return;
+      }
+
+      const banner = document.getElementById("inflection-banner");
+      const bannerText = document.getElementById("inflection-text");
+
+      if (mappedFrom) {
+        bannerText.innerHTML = `检测到词形变化 <strong>"${mappedFrom}"</strong>，已自动归并至核心词条 <strong>"${lemma}"</strong> 进行 COCA 词频与语境分析。`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      if (WORD_DATABASE[lemma]) {
+        state.currentWordKey = lemma;
+        state.activeClipIdx = 0;
+        state.blindMode = false;
+        renderWorkbench();
+        updateYouGlishWidget(lemma);
+        return;
+      }
+
+      showToast(`正在检索 "${lemma}" 的真实词频与词典数据...`);
+      const builtEntry = await fetchAndBuildRealWordEntry(lemma);
+      WORD_DATABASE[lemma] = builtEntry;
+      state.currentWordKey = lemma;
+      state.activeClipIdx = 0;
+      state.blindMode = false;
+      renderWorkbench();
+      updateYouGlishWidget(lemma);
+    }
+
+    function quickLookup(wordKey) {
+      document.getElementById("search-input").value = wordKey;
+      executeSearch();
+    }
+
+    function getSpeakingListeningVerdict(entry) {
+      const { rank, registers } = entry;
+      if (rank <= 3500 && registers.spoken >= 40) {
+        return {
+          badge: "高价值口语/听力核心词",
+          badgeClass: "bg-emerald-100 text-emerald-800 border border-emerald-200",
+          containerClass: "bg-emerald-50/60 border-emerald-200/70",
+          action: "建议精听词块并掌握连读",
+          detail: "该词在日常对话与英文播客中出现极高频，掌握它的高频词块能直接提升听感反应速度。"
+        };
+      }
+      if (rank <= 6000) {
+        return {
+          badge: "中高频实用词 · 建议按语境记",
+          badgeClass: "bg-sky-100 text-sky-800 border border-sky-200",
+          containerClass: "bg-sky-50/60 border-sky-200/70",
+          action: "结合高频搭配听 2–3 条原声即可",
+          detail: "在访谈、新闻与职场表达中较常见，重点记固定搭配，不必孤立死记拼写。"
+        };
+      }
+      return {
+        badge: "低频词 · 听懂即可，暂不优先练口语",
+        badgeClass: "bg-amber-100 text-amber-900 border border-amber-200",
+        containerClass: "bg-amber-50/70 border-amber-200/80",
+        action: "建议暂缓口语输出投入，遇到能认出即可",
+        detail: "日常口语出现率较低，优先把精力留给 Top 3,000 高频词块回报更高。"
+      };
+    }
+
+    // ==================== 8. 语音合成 (Web Speech API 美音/英音选声与分段朗读) ====================
     let cachedVoices = [];
 
     function loadAvailableVoices() {
@@ -1557,7 +1299,6 @@
 
       if (!pool.length) return null;
 
-      // 优先选择自然度更高的美音/英音语音（如 Natural、Neural、Google、Samantha、Daniel 等）
       const preferredKeywords = targetLang === "en-us"
         ? ["natural", "neural", "samantha", "google us english", "aria", "jenny", "guy", "allison", "ava"]
         : ["natural", "neural", "daniel", "google uk english", "sonia", "libby", "ryan", "kate"];
@@ -1580,7 +1321,6 @@
       if (!normalized) return [];
       if (normalized.length <= 140) return [normalized];
 
-      // 按句号、问号、感叹号或逗号自然切分，防止长句 TTS 断音或变调
       const parts = normalized.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [normalized];
       const segments = [];
       parts.forEach(part => {
@@ -1644,7 +1384,6 @@
       const percentile = Math.max(1, Math.min(99, Math.round((entry.rank / 20000) * 100)));
       const isWordSaved = state.savedDeck.some(item => item.id === `word-${entry.word}`);
 
-      // --- 左侧：COCA 词频决策卡 ---
       leftCol.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
           <div class="px-5 py-3.5 border-b ${verdict.containerClass}">
@@ -1735,7 +1474,6 @@
         </div>
       `;
 
-      // --- 右侧：高频词块 (Chunks) & YouGlish 真实母语语境播放器 ---
       const activeClip = entry.clips[state.activeClipIdx] || entry.clips[0];
       const highlightedTranscript = highlightTargetText(activeClip.transcript, entry.word, entry.chunks[state.activeClipIdx]?.text);
 
@@ -1770,7 +1508,7 @@
                     </div>
 
                     <div class="flex items-center gap-1.5 shrink-0 pt-1 sm:pt-0">
-                      <button onclick="speakText('${chunk.text.replace(/'/g, "\\'")}', ${state.playbackRate})" title="朗读此词块" class="text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+                      <button onclick="speakText('${chunk.text.replace(/'/g, "\\'")}', ${state.playbackRate}, 'en-US')" title="朗读此词块" class="text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
                         🔊 听词块
                       </button>
                       <button onclick="selectClip(${chunk.clipIndex})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition cursor-pointer ${isActiveClip ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white hover:bg-slate-100 border-slate-200 text-slate-700'}">
@@ -1845,7 +1583,7 @@
             </div>
 
             <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-3">
-              <button onclick="speakText('${activeClip.transcript.replace(/'/g, "\\'")}', ${state.playbackRate})" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+              <button onclick="speakText('${activeClip.transcript.replace(/'/g, "\\'")}', ${state.playbackRate}, 'en-US')" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                 <span>播放本句原声 (${state.playbackRate}x)</span>
               </button>
@@ -1892,7 +1630,7 @@
       } catch (e) {}
     }
 
-    // ==================== 10. 语境播放器与收藏夹交互 ====================
+    // ==================== 10. 收藏夹与导出交互 ====================
     function selectClip(idx) {
       state.activeClipIdx = idx;
       renderWorkbench();
@@ -2059,13 +1797,11 @@
               <p class="text-xs text-slate-600 mt-1">${item.meaning}</p>
               <div class="mt-1.5">${formatReviewStatusBadge(item)}</div>
             </div>
-            <button onclick="removeDeckItem('${item.id}')" title="移除" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 cursor-pointer">
-              ✕
-            </button>
+            <button onclick="removeDeckItem('${item.id}')" title="移除" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 cursor-pointer">✕</button>
           </div>
 
           <div class="flex items-center gap-2 pt-1">
-            <button onclick="speakText('${item.text.replace(/'/g, "\\'")}', 0.95)" class="text-[11px] font-semibold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition cursor-pointer">
+            <button onclick="speakText('${item.text.replace(/'/g, "\\'")}', 0.95, 'en-US')" class="text-[11px] font-semibold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition cursor-pointer">
               🔊 朗读
             </button>
             <a href="https://youglish.com/pronounce/${encodeURIComponent(item.word)}/english" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold bg-white hover:bg-indigo-50 border border-slate-200 text-indigo-600 px-2.5 py-1 rounded-lg transition">
