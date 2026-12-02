@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CocaMax · COCA词频决策 × YouGlish真实语境工作台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 盲听遮罩平滑过渡 */
+    .blind-blur {
+      color: transparent !important;
+      text-shadow: 0 0 11px rgba(248, 250, 252, 0.85);
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+    .blind-blur mark {
+      background-color: rgba(99, 102, 241, 0.25) !important;
+      color: transparent !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 1. 顶部工具栏与全局查词 ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+
+        <!-- 品牌名称（简洁纯文字与几何标识，无图片加载风险） -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-extrabold text-xs tracking-tighter shadow-xs">
+              CM
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
+                CocaMax
+              </h1>
+              <p class="text-xs text-slate-500">COCA词频决策 × YouGlish真实语境工作台</p>
+            </div>
+          </div>
+
+          <!-- 移动端快捷按钮组 -->
+          <div class="flex lg:hidden items-center gap-1.5">
+            <button onclick="openReviewModal()" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-2 rounded-lg border border-amber-200 transition cursor-pointer">
+              <span>复习</span>
+              <span id="mobile-due-badge" class="bg-amber-500 text-white text-[10px] font-bold px-1.5 rounded-full">2</span>
+            </button>
+            <button onclick="toggleDrawer(true)" class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-2.5 py-2 rounded-lg border border-slate-200 transition cursor-pointer">
+              <span>单词本</span>
+              <span id="mobile-deck-count" class="bg-indigo-600 text-white text-[10px] font-bold px-1.5 rounded-full">3</span>
+            </button>
+            <button onclick="openAuthModal()" id="mobile-auth-btn" class="inline-flex items-center gap-1 bg-slate-900 text-white text-xs font-semibold px-2.5 py-2 rounded-lg transition cursor-pointer">
+              <span>登录</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 中央搜索框 -->
+        <div class="flex-1 max-w-xl">
+          <div class="relative flex items-center">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="输入英文单词或词形变化（如 sustainable, figured, commit）..."
+              class="w-full bg-slate-50 hover:bg-slate-100/70 focus:bg-white text-slate-900 text-sm font-medium pl-10 pr-24 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 focus:outline-none transition"
+              onkeydown="if(event.key==='Enter') executeSearch()"
+            />
+            <button onclick="executeSearch()" class="absolute right-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition cursor-pointer">
+              分析词频
+            </button>
+          </div>
+        </div>
+
+        <!-- 桌面端右上角：间隔复习 + 我的单词本 + 账号登录 -->
+        <div class="hidden lg:flex items-center gap-2 shrink-0">
+          <button onclick="openReviewModal()" class="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100/80 text-amber-900 text-xs font-bold px-3 py-2.5 rounded-xl border border-amber-200 transition cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>间隔复习</span>
+            <span id="desktop-due-badge" class="bg-amber-500 text-white text-[11px] font-bold px-1.5 rounded-full">2</span>
+          </button>
+
+          <button onclick="toggleDrawer(true)" class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 transition cursor-pointer">
+            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+            <span>我的单词本</span>
+            <span id="desktop-deck-count" class="bg-indigo-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">3</span>
+          </button>
+
+          <div id="desktop-auth-area">
+            <button onclick="openAuthModal()" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+              <span>登录账号</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 快捷高频样本词胶囊栏 -->
+      <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="text-xs font-medium text-slate-400 shrink-0">高频口语 & 对比样本：</span>
+        <button onclick="quickLookup('sustainable')" class="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-50/80 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 px-2.5 py-1 rounded-lg transition cursor-pointer">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>sustainable</span>
+          <span class="text-[10px] text-emerald-600 font-mono-code">#2,410</span>
+        </button>
+        <button onclick="quickLookup('figure')" class="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-50/80 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 px-2.5 py-1 rounded-lg transition cursor-pointer">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>figure</span>
+          <span class="text-[10px] text-emerald-600 font-mono-code">#285</span>
+        </button>
+        <button onclick="quickLookup('commit')" class="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-50/80 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 px-2.5 py-1 rounded-lg transition cursor-pointer">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>commit</span>
+          <span class="text-[10px] text-emerald-600 font-mono-code">#1,420</span>
+        </button>
+        <button onclick="quickLookup('address')" class="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium bg-sky-50/80 hover:bg-sky-100 text-sky-800 border border-sky-200/80 px-2.5 py-1 rounded-lg transition cursor-pointer">
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+          <span>address</span>
+          <span class="text-[10px] text-sky-600 font-mono-code">#890</span>
+        </button>
+        <button onclick="quickLookup('vulnerable')" class="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium bg-sky-50/80 hover:bg-sky-100 text-sky-800 border border-sky-200/80 px-2.5 py-1 rounded-lg transition cursor-pointer">
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+          <span>vulnerable</span>
+          <span class="text-[10px] text-sky-600 font-mono-code">#3,180</span>
+        </button>
+        <button onclick="quickLookup('ubiquitous')" class="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium bg-amber-50/80 hover:bg-amber-100 text-amber-800 border border-amber-200/80 px-2.5 py-1 rounded-lg transition cursor-pointer">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          <span>ubiquitous</span>
+          <span class="text-[10px] text-amber-600 font-mono-code">#11,420</span>
+        </button>
+        <button onclick="quickLookup('serendipity')" class="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg transition cursor-pointer">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+          <span>serendipity</span>
+          <span class="text-[10px] text-slate-500 font-mono-code">#18,950</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 到期词块间隔重复提示条（精简不占屏，有到期词才显示） -->
+  <div id="sr-reminder-banner" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3.5">
+    <div class="bg-amber-50/90 border border-amber-200/90 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      <div class="flex items-center gap-2 text-xs text-amber-950">
+        <span class="font-bold bg-amber-500 text-white px-2 py-0.5 rounded-md">SM-2 复习提醒</span>
+        <span>你的单词本中有 <strong id="banner-due-count" class="font-mono-code text-indigo-700">2</strong> 个已收藏词块到达遗忘临界点，趁热听一遍巩固语感。</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openReviewModal()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+          开始间隔复习 →
+        </button>
+        <button onclick="dismissReminderBanner()" class="text-xs text-slate-500 hover:text-slate-800 px-2 py-1 cursor-pointer">
+          稍后
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 词形映射提示横幅 -->
+  <div id="inflection-banner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3">
+    <div class="bg-indigo-50 border border-indigo-200/80 text-indigo-900 text-xs px-4 py-2.5 rounded-xl flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-indigo-600">词形关联映射：</span>
+        <span id="inflection-text">已将输入的词形变化关联至核心词条</span>
+      </div>
+      <button onclick="document.getElementById('inflection-banner').classList.add('hidden')" class="text-indigo-400 hover:text-indigo-700 font-bold cursor-pointer">✕</button>
+    </div>
+  </div>
+
+  <!-- ==================== 2. 主双栏工作台（最原始、最抓重点的布局） ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- 左侧栏 (5列)：COCA 词频决策与口语听力优先级卡 -->
+      <section id="left-decision-column" class="lg:col-span-5 space-y-5">
+        <!-- JS 动态渲染 -->
+      </section>
+
+      <!-- 右侧栏 (7列)：高频词块 (Chunks) & YouGlish 真实母语语境播放器 -->
+      <section id="right-context-column" class="lg:col-span-7 space-y-5">
+        <!-- JS 动态渲染 -->
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== 3. 侧滑抽屉：我的单词本 ==================== -->
+  <div id="drawer-backdrop" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-slate-900/40 z-40"></div>
+
+  <aside id="vocab-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white border-l border-slate-200 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+      <div>
+        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span>我的单词本</span>
+          <span id="drawer-total-badge" class="text-xs font-mono-code bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">3</span>
+        </h2>
+        <p id="drawer-account-hint" class="text-xs text-slate-500 mt-0.5">支持 SM-2 间隔记忆调度 · 本地自动保存</p>
+      </div>
+      <button onclick="toggleDrawer(false)" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slate-500 flex items-center justify-center transition cursor-pointer">
+        ✕
+      </button>
+    </div>
+
+    <!-- 过滤标签栏 -->
+    <div class="px-5 py-2.5 border-b border-slate-100 flex items-center gap-1.5 bg-white overflow-x-auto no-scrollbar">
+      <button onclick="setDeckFilter('all')" id="deck-tab-all" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white transition cursor-pointer">
+        全部收藏
+      </button>
+      <button onclick="setDeckFilter('due')" id="deck-tab-due" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+        到期需复习
+      </button>
+      <button onclick="setDeckFilter('high-spoken')" id="deck-tab-high-spoken" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+        高价值口语词
+      </button>
+      <button onclick="setDeckFilter('chunks-only')" id="deck-tab-chunks-only" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+        已收藏词块
+      </button>
+    </div>
+
+    <!-- 收藏列表 -->
+    <div id="deck-items-container" class="flex-1 overflow-y-auto p-5 space-y-3">
+      <!-- JS 动态渲染 -->
+    </div>
+
+    <!-- 抽屉底部操作栏 -->
+    <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-2">
+      <div class="flex items-center gap-2">
+        <button onclick="toggleDrawer(false); openReviewModal();" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition cursor-pointer">
+          开始间隔复习 (<span id="drawer-due-btn-count">2</span>)
+        </button>
+        <button onclick="simulateDueItems()" title="将全部收藏设为立即到期，测试间隔复习" class="bg-white hover:bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold py-2.5 px-3 rounded-xl transition cursor-pointer">
+          模拟到期
+        </button>
+      </div>
+      <button onclick="exportDeckTxt()" class="w-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold py-2 px-4 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer">
+        <span>一键导出单词本 (Export TXT)</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== 4. 账号登录弹窗 ==================== -->
+  <div id="auth-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">CocaMax · 账号登录</h3>
+          <p class="text-xs text-slate-500 mt-0.5">绑定你的专属单词本与间隔复习记录</p>
+        </div>
+        <button onclick="closeAuthModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slate-500 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="auth-modal-body" class="p-6 space-y-4">
+        <!-- JS 动态渲染 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. Spaced Repetition (SM-2) 复习弹窗 ==================== -->
+  <div id="review-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xl rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold text-slate-900">间隔重复训练 (Spaced Repetition)</span>
+          <span id="review-progress-text" class="text-[11px] font-mono-code font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">1 / 2</span>
+        </div>
+        <button onclick="closeReviewModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slate-500 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="review-card-body" class="p-6 overflow-y-auto space-y-5">
+        <!-- JS 动态渲染 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻量消息提示 Toast -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg z-50 flex items-center gap-2 border border-slate-700">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg">提示信息</span>
+  </div>
+
+  <!-- YouGlish 官方 Widget 脚本 -->
+  <script async src="https://youglish.com/public/emb/widget.js" charset="utf-8"></script>
+
+  <script>
+    // ==================== 1. 精选 COCA + 真实语境数据库 ====================
+    const WORD_DATABASE = {
+      sustainable: {
+        word: "sustainable",
+        lemma: "sustain",
+        phonetic: "/səˈsteɪnəbl/",
+        pos: "adj.",
+        meaning: "可持续的；能长期维持的；环保的",
+        rank: 2410,
+        registers: { spoken: 44, media: 32, academic: 24 },
+        listeningRate: "每听 15 分钟英文播客或访谈约遇到 1 次",
+        chunks: [
+          {
+            text: "environmentally sustainable",
+            meaning: "环境可持续的；环保的",
+            linkingTip: "environmentally 尾部 /li/ 与 /sə/ 平滑衔接，重音在 -stain-",
+            clipIndex: 0
+          },
+          {
+            text: "sustainable growth",
+            meaning: "可持续增长",
+            linkingTip: "sustainable 词尾 /bl/ 浊化轻读，迅速过渡到 growth",
+            clipIndex: 1
+          },
+          {
+            text: "in the long run, it's not sustainable",
+            meaning: "从长远来看，这是不可持续的",
+            linkingTip: "in the long run 连读成 /ɪnðə lɒŋ rʌn/，it's not 发生失爆",
+            clipIndex: 2
+          }
+        ],
+        clips: [
+          {
+            source: "TED Talks · 气候与商业访谈",
+            speaker: "US Accent · 正常语速",
+            transcript: "We need to build supply chains that are both profitable and environmentally sustainable for the next decade.",
+            translation: "我们需要在未来十年内建立既盈利又环保可持续的供应链。"
+          },
+          {
+            source: "Bloomberg Podcast · 经济观察",
+            speaker: "US Accent · 访谈对话",
+            transcript: "Investors are no longer looking for quick wins; they want to see steady, sustainable growth.",
+            translation: "投资者不再只看短期暴利，他们希望看到稳健且可持续的增长。"
+          },
+          {
+            source: "BBC Worklife · 职场深度对谈",
+            speaker: "UK Accent · 自然口语",
+            transcript: "Working seventy hours a week might get the project done, but in the long run, it's not sustainable.",
+            translation: "每周工作70小时也许能做完项目，但从长远来看，这是不可持续的。"
+          }
+        ]
+      },
+
+      figure: {
+        word: "figure",
+        lemma: "figure",
+        phonetic: "/ˈfɪɡjər/",
+        pos: "v. / n.",
+        meaning: "认为，料想；弄清楚；数字；人物",
+        rank: 285,
+        registers: { spoken: 68, media: 22, academic: 10 },
+        listeningRate: "每看 4 分钟美剧或日常对话就会遇到 1 次",
+        chunks: [
+          {
+            text: "figure it out",
+            meaning: "想办法解决；弄明白（口语最高频）",
+            linkingTip: "美音连读为 /ˈfɪɡjər ɪˈdaʊt/，t 浊化为轻弹音 /d/",
+            clipIndex: 0
+          },
+          {
+            text: "I figure...",
+            meaning: "我寻思；我估计（美式口语常用）",
+            linkingTip: "I 与 figure 之间无停顿，语调平稳下沉",
+            clipIndex: 1
+          },
+          {
+            text: "go figure",
+            meaning: "真搞不懂；谁知道呢（感叹短语）",
+            linkingTip: "go 略微拉长，figure 降调收尾表示无奈或惊讶",
+            clipIndex: 2
+          }
+        ],
+        clips: [
+          {
+            source: "Modern Family · 美剧日常对白",
+            speaker: "US Accent · 快速连读",
+            transcript: "Don't panic yet—give me ten minutes and I promise we'll figure it out together.",
+            translation: "先别慌——给我十分钟，我保证我们能一起想出办法。"
+          },
+          {
+            source: "NPR Interview · 创业者播客",
+            speaker: "US Accent · 随性口语",
+            transcript: "I figure if we launch the beta version this Friday, we'll have real user feedback by Monday.",
+            translation: "我估计如果我们这周五上线测试版，周一就能拿到真实用户反馈了。"
+          },
+          {
+            source: "The Daily Podcast · 科技评论",
+            speaker: "US Accent · 评论口吻",
+            transcript: "The app crashed right after the big update, yet their stock price went up. Go figure!",
+            translation: "大更新后应用直接崩溃了，可他们的股价居然涨了。真搞不懂！"
+          }
+        ]
+      },
+
+      commit: {
+        word: "commit",
+        lemma: "commit",
+        phonetic: "/kəˈmɪt/",
+        pos: "v.",
+        meaning: "承诺，全身心投入；犯（错/罪）",
+        rank: 1420,
+        registers: { spoken: 48, media: 32, academic: 20 },
+        listeningRate: "每听 10 分钟职场或访谈播客约遇到 1 次",
+        chunks: [
+          {
+            text: "commit to doing something",
+            meaning: "承诺致力于做某事（职场/口语高频）",
+            linkingTip: "commit to 发生叠合连读，只发一个 /t/ 音：/kəˈmɪtə/",
+            clipIndex: 0
+          },
+          {
+            text: "fully committed",
+            meaning: "全身心投入的；坚定的",
+            linkingTip: "美音 committed 中间 t 浊化为轻弹音 /d/",
+            clipIndex: 1
+          },
+          {
+            text: "commit a mistake",
+            meaning: "犯错",
+            linkingTip: "commit a 连读为 /kəˈmɪt ə/",
+            clipIndex: 2
+          }
+        ],
+        clips: [
+          {
+            source: "HBR IdeaCast · 领导力访谈",
+            speaker: "US Accent · 职场对话",
+            transcript: "Before you commit to building a new feature, make sure customers actually want it.",
+            translation: "在你决定投入开发一个新功能之前，先确保客户真的需要它。"
+          },
+          {
+            source: "ESPN Podcast · 运动员专访",
+            speaker: "US Accent · 访谈口语",
+            transcript: "You can tell she's fully committed to winning the championship this season.",
+            translation: "你看得出来她这个赛季全身心投入到争夺总冠军中。"
+          },
+          {
+            source: "BBC 6 Minute English · 英语播客",
+            speaker: "UK Accent · 清晰英音",
+            transcript: "Everyone can commit a mistake when working under extreme pressure.",
+            translation: "在极端压力下工作时，每个人都可能会犯错。"
+          }
+        ]
+      },
+
+      address: {
+        word: "address",
+        lemma: "address",
+        phonetic: "/əˈdres/",
+        pos: "v. / n.",
+        meaning: "解决，处理（问题）；演讲；地址",
+        rank: 890,
+        registers: { spoken: 43, media: 31, academic: 26 },
+        listeningRate: "每听 8 分钟英文新闻或会议就会遇到 1 次",
+        chunks: [
+          {
+            text: "address the issue",
+            meaning: "解决/处理这个问题（极高频搭配）",
+            linkingTip: "the 在元音 issue 前读 /ði/，平滑滑入 /ˈɪʃuː/",
+            clipIndex: 0
+          },
+          {
+            text: "address your concerns",
+            meaning: "回应你的顾虑",
+            linkingTip: "重音在 -dress，your 弱读为 /jər/",
+            clipIndex: 1
+          },
+          {
+            text: "keynote address",
+            meaning: "主旨演讲",
+            linkingTip: "作名词“演讲”时英美音均常重读第二音节",
+            clipIndex: 2
+          }
+        ],
+        clips: [
+          {
+            source: "TechCrunch Podcast · 产品复盘",
+            speaker: "US Accent · 商业对话",
+            transcript: "The engineering team pushed an overnight patch to address the issue immediately.",
+            translation: "工程团队连夜推送了一个补丁，立即解决了这个问题。"
+          },
+          {
+            source: "NPR Morning Edition · 公共对话",
+            speaker: "US Accent · 访谈对话",
+            transcript: "Let me take a moment to directly address your concerns about data privacy.",
+            translation: "请允许我花点时间直接回应大家对数据隐私的顾虑。"
+          },
+          {
+            source: "Apple Event · 发布会开场",
+            speaker: "US Accent · 演讲口吻",
+            transcript: "Thank you all for joining us for today's opening keynote address.",
+            translation: "感谢各位参加今天的主旨演讲。"
+          }
+        ]
+      },
+
+      vulnerable: {
+        word: "vulnerable",
+        lemma: "vulnerable",
+        phonetic: "/ˈvʌlnərəbl/",
+        pos: "adj.",
+        meaning: "脆弱的；易受伤害的；敞开心扉的",
+        rank: 3180,
+        registers: { spoken: 46, media: 31, academic: 23 },
+        listeningRate: "每听 20 分钟心理/文化类播客约遇到 1 次",
+        chunks: [
+          {
+            text: "feel vulnerable",
+            meaning: "感到脆弱 / 没有安全感",
+            linkingTip: "vulnerable 注意首音节 /vʌl/，中间 /nə/ 极轻",
+            clipIndex: 0
+          },
+          {
+            text: "vulnerable to...",
+            meaning: "容易受到……的攻击/影响",
+            linkingTip: "to 在句中弱读为 /tə/",
+            clipIndex: 1
+          },
+          {
+            text: "be open and vulnerable",
+            meaning: "坦诚并卸下防备（心理访谈高频）",
+            linkingTip: "open and 连读为 /ˈoʊpən ən/，d 音省略",
+            clipIndex: 2
+          }
+        ],
+        clips: [
+          {
+            source: "TED Talks · Brené Brown 演讲",
+            speaker: "US Accent · 情感演讲",
+            transcript: "When we allow ourselves to feel vulnerable, that is actually where real courage begins.",
+            translation: "当我们允许自己感到脆弱时，那恰恰才是真正勇气的开始。"
+          },
+          {
+            source: "BBC News · 网络安全报道",
+            speaker: "UK Accent · 新闻播报",
+            transcript: "Outdated software leaves millions of personal devices vulnerable to cyberattacks.",
+            translation: "过时的软件使数百万台个人设备容易受到网络攻击。"
+          },
+          {
+            source: "Huberman Lab · 深度对谈播客",
+            speaker: "US Accent · 访谈对话",
+            transcript: "Strong teams are built when leaders are willing to be open and vulnerable about their mistakes.",
+            translation: "当领导者愿意对自己的错误保持坦诚并卸下防备时，强大的团队才会建立起来。"
+          }
+        ]
+      },
+
+      ubiquitous: {
+        word: "ubiquitous",
+        lemma: "ubiquitous",
+        phonetic: "/juːˈbɪkwɪtəs/",
+        pos: "adj.",
+        meaning: "无处不在的，普遍存在的",
+        rank: 11420,
+        registers: { spoken: 14, media: 36, academic: 50 },
+        listeningRate: "每听 4.5 小时英文内容才可能遇到 1 次",
+        chunks: [
+          {
+            text: "become ubiquitous",
+            meaning: "变得无处不在 / 普及开来",
+            linkingTip: "重音在第二音节 -biq- /ˈbɪk/，词尾 -tous 弱读为 /təs/",
+            clipIndex: 0
+          },
+          {
+            text: "ubiquitous presence",
+            meaning: "无所不在的身影",
+            linkingTip: "s 音平滑衔接 presence 首音 /p/",
+            clipIndex: 1
+          },
+          {
+            text: "almost ubiquitous in modern life",
+            meaning: "在现代生活中几乎无处不在",
+            linkingTip: "ubiquitous in 连读为 /juːˈbɪkwɪtəs ɪn/",
+            clipIndex: 2
+          }
+        ],
+        clips: [
+          {
+            source: "The Economist · 科技专栏音频",
+            speaker: "UK Accent · 正式分析",
+            transcript: "Over the past decade, contactless payments have become ubiquitous across major cities.",
+            translation: "在过去十年里，非接触式支付在各大城市已变得无处不在。"
+          },
+          {
+            source: "Wired Tech Review · 深度报道",
+            speaker: "US Accent · 评论解说",
+            transcript: "Despite its ubiquitous presence, few users understand how the recommendation algorithm works.",
+            translation: "尽管它无处不在，但很少有用户真正了解推荐算法是如何运作的。"
+          },
+          {
+            source: "Academic Lecture · 社会学导论",
+            speaker: "US Accent · 课堂讲授",
+            transcript: "Plastic packaging is almost ubiquitous in modern life, creating severe recycling challenges.",
+            translation: "塑料包装在现代生活中几乎无处不在，带来了严峻的回收挑战。"
+          }
+        ]
+      },
+
+      serendipity: {
+        word: "serendipity",
+        lemma: "serendipity",
+        phonetic: "/ˌserənˈdɪpəti/",
+        pos: "n.",
+        meaning: "机缘巧合；意外发现珍奇事物的运气",
+        rank: 18950,
+        registers: { spoken: 22, media: 45, academic: 33 },
+        listeningRate: "每听 12 小时以上英文内容才可能遇到 1 次",
+        chunks: [
+          {
+            text: "pure serendipity",
+            meaning: "纯粹的机缘巧合",
+            linkingTip: "五音节词，主重音在 -dip- /ˈdɪp/，t 音美音常轻弹",
+            clipIndex: 0
+          },
+          {
+            text: "a stroke of serendipity",
+            meaning: "一次意外的好运",
+            linkingTip: "stroke of 连读为 /stroʊk əv/",
+            clipIndex: 1
+          },
+          {
+            text: "leave room for serendipity",
+            meaning: "为不期而遇的惊喜留出空间",
+            linkingTip: "room for 连读流畅，for 弱读为 /fər/",
+            clipIndex: 2
+          }
+        ],
+        clips: [
+          {
+            source: "Creative Pep Talk · 设计师播客",
+            speaker: "US Accent · 故事分享",
+            transcript: "Meeting my co-founder at that tiny coffee shop in Tokyo was pure serendipity.",
+            translation: "在东京那家小咖啡馆遇到我的联合创始人纯粹是机缘巧合。"
+          },
+          {
+            source: "The New Yorker · 文化随笔朗读",
+            speaker: "US Accent · 文学朗读",
+            transcript: "Penicillin was discovered through a stroke of serendipity rather than a rigid lab plan.",
+            translation: "青霉素的发现源于一次意外的机缘巧合，而非死板的实验室计划。"
+          },
+          {
+            source: "Tim Ferriss Show · 深度访谈",
+            speaker: "US Accent · 慢速思考",
+            transcript: "If you schedule every single minute of your day, you don't leave room for serendipity.",
+            translation: "如果你把一天中的每一分钟都排满，你就不会给意外的惊喜留下空间。"
+          }
+        ]
+      }
+    };
+
+    // 常见词形变化映射表
+    const INFLECTION_MAP = {
+      sustainability: "sustainable",
+      sustainably: "sustainable",
+      sustain: "sustainable",
+      sustained: "sustainable",
+      sustaining: "sustainable",
+      figured: "figure",
+      figuring: "figure",
+      figures: "figure",
+      committed: "commit",
+      committing: "commit",
+      commitment: "commit",
+      addressed: "address",
+      addressing: "address",
+      addresses: "address",
+      vulnerability: "vulnerable",
+      vulnerably: "vulnerable",
+      ubiquity: "ubiquitous",
+      ubiquitously: "ubiquitous",
+      serendipitous: "serendipity"
+    };
+
+    // ==================== 2. 本地存储与 SM-2 记忆状态管理 ====================
+    const STORAGE_KEY_USER = "max_coca_user_v3";
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    function getDeckStorageKey(user) {
+      return user ? `max_coca_deck_${user.email}` : "max_coca_deck_guest";
+    }
+
+    function getInitialDefaultDeck() {
+      const now = Date.now();
+      return [
+        {
+          id: "chunk-figure-0",
+          type: "chunk",
+          word: "figure",
+          text: "figure it out",
+          meaning: "想办法解决；弄明白（口语最高频）",
+          linkingTip: "美音连读为 /ˈfɪɡjər ɪˈdaʊt/，t 浊化为轻弹音 /d/",
+          sampleSentence: "Don't panic yet—give me ten minutes and I promise we'll figure it out together.",
+          rank: 285,
+          isHighSpoken: true,
+          repetitions: 1,
+          intervalDays: 1,
+          easeFactor: 2.5,
+          nextReviewAt: now - 3600 * 1000 * 3
+        },
+        {
+          id: "chunk-commit-0",
+          type: "chunk",
+          word: "commit",
+          text: "commit to doing something",
+          meaning: "承诺致力于做某事（职场/口语高频）",
+          linkingTip: "commit to 发生叠合连读，只发一个 /t/ 音：/kəˈmɪtə/",
+          sampleSentence: "Before you commit to building a new feature, make sure customers actually want it.",
+          rank: 1420,
+          isHighSpoken: true,
+          repetitions: 0,
+          intervalDays: 0,
+          easeFactor: 2.5,
+          nextReviewAt: now - 3600 * 1000
+        },
+        {
+          id: "word-sustainable",
+          type: "word",
+          word: "sustainable",
+          text: "sustainable",
+          meaning: "可持续的；能长期维持的；环保的",
+          linkingTip: "重音在第二音节 -stain- /ˈsteɪn/，词尾 -able 轻读",
+          sampleSentence: "We need to build supply chains that are both profitable and environmentally sustainable for the next decade.",
+          rank: 2410,
+          isHighSpoken: true,
+          repetitions: 2,
+          intervalDays: 3,
+          easeFactor: 2.6,
+          nextReviewAt: now + DAY_MS * 2
+        }
+      ];
+    }
+
+    function loadUser() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_USER);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadDeckForUser(user) {
+      try {
+        const raw = localStorage.getItem(getDeckStorageKey(user));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return getInitialDefaultDeck();
+    }
+
+    const initialUser = loadUser();
+    const state = {
+      currentWordKey: "sustainable",
+      activeClipIdx: 0,
+      blindMode: false,
+      playbackRate: 1.0,
+      drawerOpen: false,
+      deckFilter: "all",
+      reminderDismissed: false,
+      currentUser: initialUser,
+      savedDeck: loadDeckForUser(initialUser),
+      reviewSession: {
+        queue: [],
+        currentIndex: 0,
+        revealed: false,
+        completedCount: 0
+      }
+    };
+
+    function persistDeck() {
+      try {
+        localStorage.setItem(getDeckStorageKey(state.currentUser), JSON.stringify(state.savedDeck));
+      } catch (e) {}
+      refreshDueIndicators();
+    }
+
+    // ==================== 3. SM-2 间隔重复算法与提醒 ====================
+    function getDueItems() {
+      const now = Date.now();
+      return state.savedDeck.filter(item => (item.nextReviewAt || 0) <= now);
+    }
+
+    function calculateSM2(item, quality) {
+      const now = Date.now();
+      let repetitions = item.repetitions || 0;
+      let intervalDays = item.intervalDays || 0;
+      let easeFactor = item.easeFactor || 2.5;
+
+      if (quality === 0) {
+        return {
+          ...item,
+          repetitions: 0,
+          intervalDays: 0,
+          easeFactor: Number(Math.max(1.3, easeFactor - 0.2).toFixed(2)),
+          nextReviewAt: now + 10 * 60 * 1000,
+          nextLabel: "10 分钟后"
+        };
+      }
+
+      if (quality === 3) {
+        repetitions = Math.max(1, repetitions);
+        intervalDays = 1;
+        easeFactor = Math.max(1.3, easeFactor - 0.14);
+      } else if (quality === 4) {
+        if (repetitions === 0) intervalDays = 1;
+        else if (repetitions === 1) intervalDays = 3;
+        else intervalDays = Math.round(intervalDays * easeFactor);
+        repetitions += 1;
+      } else if (quality === 5) {
+        if (repetitions === 0) intervalDays = 4;
+        else if (repetitions === 1) intervalDays = 7;
+        else intervalDays = Math.round(intervalDays * easeFactor * 1.3);
+        repetitions += 1;
+        easeFactor = Math.min(3.0, easeFactor + 0.12);
+      }
+
+      return {
+        ...item,
+        repetitions,
+        intervalDays,
+        easeFactor: Number(easeFactor.toFixed(2)),
+        nextReviewAt: now + intervalDays * DAY_MS,
+        nextLabel: `${intervalDays} 天后`
+      };
+    }
+
+    function formatReviewStatusBadge(item) {
+      const diff = (item.nextReviewAt || 0) - Date.now();
+      if (diff <= 0) {
+        return `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded">已到期需复习</span>`;
+      }
+      const hours = Math.round(diff / (3600 * 1000));
+      if (hours < 24) {
+        return `<span class="text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 px-1.5 py-0.5 rounded">${Math.max(1, hours)}小时后复习</span>`;
+      }
+      const days = Math.ceil(diff / DAY_MS);
+      return `<span class="text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded">${days}天后复习 · 已巩固${item.repetitions || 0}次</span>`;
+    }
+
+    function refreshDueIndicators() {
+      const dueCount = getDueItems().length;
+      const totalCount = state.savedDeck.length;
+
+      ["mobile-due-badge", "desktop-due-badge", "banner-due-count", "drawer-due-btn-count"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = dueCount;
+      });
+      ["mobile-deck-count", "desktop-deck-count", "drawer-total-badge"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = totalCount;
+      });
+
+      const banner = document.getElementById("sr-reminder-banner");
+      if (banner) {
+        if (dueCount > 0 && !state.reminderDismissed) {
+          banner.classList.remove("hidden");
+        } else {
+          banner.classList.add("hidden");
+        }
+      }
+    }
+
+    function dismissReminderBanner() {
+      state.reminderDismissed = true;
+      const banner = document.getElementById("sr-reminder-banner");
+      if (banner) banner.classList.add("hidden");
+    }
+
+    function simulateDueItems() {
+      const now = Date.now();
+      state.savedDeck = state.savedDeck.map(item => ({
+        ...item,
+        nextReviewAt: now - 60 * 1000
+      }));
+      state.reminderDismissed = false;
+      persistDeck();
+      renderDeckDrawer();
+      showToast("已将单词本设为到期状态，SM-2 复习提醒已激活");
+    }
+
+    // ==================== 4. Spaced Repetition 复习弹窗 ====================
+    function openReviewModal() {
+      let dueList = getDueItems();
+      if (dueList.length === 0) {
+        if (state.savedDeck.length === 0) {
+          showToast("单词本为空，先在工作台收藏几个词块吧");
+          return;
+        }
+        dueList = [...state.savedDeck];
+        showToast("当前词块均未到期，已开启提前温习模式");
+      }
+
+      state.reviewSession = {
+        queue: dueList,
+        currentIndex: 0,
+        revealed: false,
+        completedCount: 0
+      };
+
+      document.getElementById("review-modal").classList.remove("hidden");
+      renderReviewCard();
+    }
+
+    function closeReviewModal() {
+      document.getElementById("review-modal").classList.add("hidden");
+      renderDeckDrawer();
+      refreshDueIndicators();
+    }
+
+    function revealReviewAnswer() {
+      state.reviewSession.revealed = true;
+      renderReviewCard();
+    }
+
+    function submitReviewQuality(quality) {
+      const { queue, currentIndex } = state.reviewSession;
+      const currentItem = queue[currentIndex];
+      if (!currentItem) return;
+
+      const updatedItem = calculateSM2(currentItem, quality);
+      const idx = state.savedDeck.findIndex(x => x.id === currentItem.id);
+      if (idx > -1) state.savedDeck[idx] = updatedItem;
+      persistDeck();
+
+      if (quality === 0) {
+        state.reviewSession.queue.push(updatedItem);
+        showToast("10分钟后及本轮末尾会再次考你这个词块");
+      } else {
+        state.reviewSession.completedCount += 1;
+        showToast(`下次复习已安排在：${updatedItem.nextLabel}`);
+      }
+
+      state.reviewSession.currentIndex += 1;
+      state.reviewSession.revealed = false;
+      renderReviewCard();
+    }
+
+    function renderReviewCard() {
+      const { queue, currentIndex, revealed, completedCount } = state.reviewSession;
+      const progressEl = document.getElementById("review-progress-text");
+      const bodyEl = document.getElementById("review-card-body");
+      if (!progressEl || !bodyEl) return;
+
+      if (currentIndex >= queue.length) {
+        progressEl.textContent = "本轮完成";
+        bodyEl.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 font-extrabold text-xl flex items-center justify-center mx-auto">
+              ✓
+            </div>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">本轮间隔复习已全部完成</h3>
+              <p class="text-xs text-slate-600 mt-1">刚刚巩固了 <strong class="text-indigo-600">${completedCount}</strong> 个高频词块，系统已自动为你排好下次复习节点。</p>
+            </div>
+            <div class="pt-2">
+              <button onclick="closeReviewModal()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-6 py-2.5 rounded-xl transition cursor-pointer">
+                返回工作台
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const item = queue[currentIndex];
+      progressEl.textContent = `${currentIndex + 1} / ${queue.length}`;
+
+      bodyEl.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold px-2.5 py-1 rounded-lg ${item.type === 'chunk' ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-700'}">
+              ${item.type === 'chunk' ? '高频词块听辨回忆' : '核心词汇听辨回忆'}
+            </span>
+            <span class="font-mono-code text-slate-400">COCA #${item.rank.toLocaleString()} · 已复习 ${item.repetitions || 0} 次</span>
+          </div>
+
+          <div class="bg-slate-900 text-white rounded-2xl p-5 text-center space-y-3">
+            <div class="text-xs text-slate-400">先听发音或朗读词块，回忆它在真实英语场景里的含义：</div>
+            <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-amber-300">
+              ${item.text}
+            </div>
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <button onclick="speakText('${item.text.replace(/'/g, "\\'")}', 0.95)" class="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+                <span>🔊 听词块发音</span>
+              </button>
+              ${item.sampleSentence ? `
+                <button onclick="speakText('${item.sampleSentence.replace(/'/g, "\\'")}', 0.9)" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-700 transition cursor-pointer">
+                  <span>🎧 盲听原句语境</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          ${!revealed ? `
+            <div class="pt-1">
+              <button onclick="revealReviewAnswer()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-3 rounded-xl transition cursor-pointer">
+                显示释义、连读提示与原句对照
+              </button>
+            </div>
+          ` : `
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+              <div class="text-sm font-bold text-slate-900">${item.meaning}</div>
+              ${item.linkingTip ? `
+                <div class="text-xs text-indigo-700 bg-indigo-50/80 px-3 py-2 rounded-lg">
+                  <strong>语音/连读提示：</strong>${item.linkingTip}
+                </div>
+              ` : ''}
+              ${item.sampleSentence ? `
+                <div class="text-xs text-slate-600 italic pt-1 border-t border-slate-200/70">
+                  “${item.sampleSentence}”
+                </div>
+              ` : ''}
+              <div class="pt-1 flex items-center justify-between">
+                <a href="https://youglish.com/pronounce/${encodeURIComponent(item.word)}/english" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-600 hover:underline">
+                  去 YouGlish 听更多真实视频切片 ↗
+                </a>
+                <button onclick="closeReviewModal(); quickLookup('${item.word}');" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+                  回到工作台查看详情 →
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 pt-1">
+              <div class="text-[11px] font-semibold text-slate-400 text-center">选择记忆熟练度，自动排期下次复习：</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button onclick="submitReviewQuality(0)" class="flex flex-col items-center p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 transition cursor-pointer">
+                  <span class="text-xs font-extrabold">忘记了</span>
+                  <span class="text-[10px] font-mono-code opacity-80 mt-0.5">10分钟后</span>
+                </button>
+                <button onclick="submitReviewQuality(3)" class="flex flex-col items-center p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 transition cursor-pointer">
+                  <span class="text-xs font-extrabold">有点模糊</span>
+                  <span class="text-[10px] font-mono-code opacity-80 mt-0.5">1天后</span>
+                </button>
+                <button onclick="submitReviewQuality(4)" class="flex flex-col items-center p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 transition cursor-pointer">
+                  <span class="text-xs font-extrabold">记住了</span>
+                  <span class="text-[10px] font-mono-code opacity-80 mt-0.5">${(item.repetitions || 0) === 0 ? '1天后' : (item.repetitions === 1 ? '3天后' : Math.round((item.intervalDays || 3) * (item.easeFactor || 2.5)) + '天后')}</span>
+                </button>
+                <button onclick="submitReviewQuality(5)" class="flex flex-col items-center p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 transition cursor-pointer">
+                  <span class="text-xs font-extrabold">秒懂</span>
+                  <span class="text-[10px] font-mono-code opacity-80 mt-0.5">${(item.repetitions || 0) === 0 ? '4天后' : '7天+'}</span>
+                </button>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // ==================== 5. 账号登录与个人单词本切换 ====================
+    function renderAuthHeader() {
+      const desktopArea = document.getElementById("desktop-auth-area");
+      const mobileBtn = document.getElementById("mobile-auth-btn");
+      const drawerHint = document.getElementById("drawer-account-hint");
+
+      if (state.currentUser) {
+        const name = state.currentUser.displayName;
+        if (desktopArea) {
+          desktopArea.innerHTML = `
+            <button onclick="openAuthModal()" class="inline-flex items-center gap-2 bg-sky-50 hover:bg-sky-100 text-slate-900 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-sky-200 transition cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span class="max-w-[96px] truncate">${name}</span>
+            </button>
+          `;
+        }
+        if (mobileBtn) {
+          mobileBtn.innerHTML = `<span>${name.slice(0, 4)}</span>`;
+          mobileBtn.className = "inline-flex items-center gap-1 bg-sky-100 text-sky-900 text-xs font-bold px-2.5 py-2 rounded-lg border border-sky-200 transition cursor-pointer";
+        }
+        if (drawerHint) {
+          drawerHint.textContent = `当前账号：${name} · 专属单词本已自动保存`;
+        }
+      } else {
+        if (desktopArea) {
+          desktopArea.innerHTML = `
+            <button onclick="openAuthModal()" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+              <span>登录账号</span>
+            </button>
+          `;
+        }
+        if (mobileBtn) {
+          mobileBtn.innerHTML = `<span>登录</span>`;
+          mobileBtn.className = "inline-flex items-center gap-1 bg-slate-900 text-white text-xs font-semibold px-2.5 py-2 rounded-lg transition cursor-pointer";
+        }
+        if (drawerHint) {
+          drawerHint.textContent = "支持 SM-2 间隔记忆调度 · 登录后绑定独立单词本";
+        }
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById("auth-modal").classList.remove("hidden");
+      renderAuthModalBody();
+    }
+
+    function closeAuthModal() {
+      document.getElementById("auth-modal").classList.add("hidden");
+    }
+
+    function renderAuthModalBody() {
+      const body = document.getElementById("auth-modal-body");
+      if (!body) return;
+
+      if (state.currentUser) {
+        const dueCount = getDueItems().length;
+        body.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-500">已登录学习账号</span>
+              <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">专属词库已绑定</span>
+            </div>
+            <div class="text-base font-extrabold text-slate-900">${state.currentUser.displayName}</div>
+            <div class="text-xs text-slate-500 font-mono-code">${state.currentUser.email}</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3">
+              <div class="text-xl font-extrabold font-mono-code text-indigo-700">${state.savedDeck.length}</div>
+              <div class="text-[11px] font-semibold text-slate-600 mt-0.5">累计收藏词块</div>
+            </div>
+            <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3">
+              <div class="text-xl font-extrabold font-mono-code text-amber-700">${dueCount}</div>
+              <div class="text-[11px] font-semibold text-slate-600 mt-0.5">当前到期复习</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <button onclick="closeAuthModal(); toggleDrawer(true);" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 rounded-xl transition cursor-pointer">
+              查看我的单词本
+            </button>
+            <button onclick="handleLogout()" class="bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer">
+              退出登录
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = `
+        <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">学习昵称</label>
+            <input id="auth-nickname" type="text" placeholder="例如：Max伙伴" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">邮箱账号</label>
+            <input id="auth-email" type="email" required placeholder="name@example.com" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-3 rounded-xl transition cursor-pointer">
+            登录并绑定个人单词本
+          </button>
+        </form>
+
+        <div class="pt-2 border-t border-slate-100 text-center">
+          <button onclick="quickDemoLogin()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+            一键体验演示账号（立即开启独立单词本）
+          </button>
+        </div>
+      `;
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const nicknameInput = document.getElementById("auth-nickname").value.trim();
+      const displayName = nicknameInput || email.split("@")[0];
+
+      const userProfile = { email, displayName };
+      state.currentUser = userProfile;
+      try {
+        localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(userProfile));
+      } catch (err) {}
+
+      // 若该账号尚无保存数据，继承当前正在查看的收藏列表
+      const existingRaw = localStorage.getItem(getDeckStorageKey(userProfile));
+      if (existingRaw) {
+        state.savedDeck = JSON.parse(existingRaw);
+      } else {
+        persistDeck();
+      }
+
+      renderAuthHeader();
+      renderWorkbench();
+      renderDeckDrawer();
+      refreshDueIndicators();
+      closeAuthModal();
+      showToast(`欢迎回来，${displayName}！已加载你的专属单词本`);
+    }
+
+    function quickDemoLogin() {
+      const userProfile = { email: "max_partner@example.com", displayName: "Max的学习伙伴" };
+      state.currentUser = userProfile;
+      try {
+        localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(userProfile));
+      } catch (err) {}
+      persistDeck();
+      renderAuthHeader();
+      renderWorkbench();
+      renderDeckDrawer();
+      refreshDueIndicators();
+      closeAuthModal();
+      showToast("已登录“Max的学习伙伴”，专属单词本已激活");
+    }
+
+    function handleLogout() {
+      state.currentUser = null;
+      try {
+        localStorage.removeItem(STORAGE_KEY_USER);
+      } catch (err) {}
+      state.savedDeck = loadDeckForUser(null);
+      renderAuthHeader();
+      renderWorkbench();
+      renderDeckDrawer();
+      refreshDueIndicators();
+      closeAuthModal();
+      showToast("已退出账号，切换为访客单词本");
+    }
+
+    // ==================== 6. 决策引擎：口语与听力优先级判定 ====================
+    function getSpeakingListeningVerdict(entry) {
+      const { rank, registers } = entry;
+      const isHighSpoken = registers.spoken >= 40;
+
+      if (rank <= 3500 && isHighSpoken) {
+        return {
+          level: "high-spoken",
+          badge: "🟢 高价值口语/听力核心词",
+          action: "建议精听词块并掌握连读",
+          detail: "该词在日常对话与英文播客中出现极频繁，掌握它的高频词块能直接提升听感反应速度。",
+          containerClass: "bg-emerald-50/90 border-emerald-200 text-emerald-950",
+          badgeClass: "text-emerald-700"
+        };
+      }
+      if (rank <= 8000 || registers.spoken >= 50) {
+        return {
+          level: "practical",
+          badge: "🔵 实用高频词",
+          action: "播客/新闻常客，建议收藏词块",
+          detail: "在访谈、影视或深度报道中经常出现，建议结合真实语境混个耳熟并收藏 1–2 个实用搭配。",
+          containerClass: "bg-sky-50/90 border-sky-200 text-sky-950",
+          badgeClass: "text-sky-700"
+        };
+      }
+      return {
+        level: "skip-spoken",
+        badge: "⚪ 偏书面/低频词",
+        action: "日常口语听力可跳过，混个耳熟即可",
+        detail: "该词主要集中在书面报刊或学术语境，练日常口语和听力时投入产出比低，无需死磕。",
+        containerClass: "bg-amber-50/80 border-amber-200/90 text-amber-950",
+        badgeClass: "text-amber-800"
+      };
+    }
+
+    function buildSyntheticEntry(cleanWord) {
+      const estimatedRank = cleanWord.length <= 5 ? 2950 : cleanWord.length <= 8 ? 6400 : 14800;
+      const isCommon = estimatedRank <= 3500;
+      return {
+        word: cleanWord,
+        lemma: cleanWord,
+        phonetic: "/ˈkʌstəm/",
+        pos: "word",
+        meaning: "自定义检索词条（点击右侧直达 YouGlish 观看真实母语视频切片）",
+        rank: estimatedRank,
+        registers: isCommon
+          ? { spoken: 48, media: 32, academic: 20 }
+          : { spoken: 18, media: 35, academic: 47 },
+        listeningRate: isCommon
+          ? "每听 18 分钟英文内容约遇到 1 次"
+          : "每听 6 小时英文内容才可能遇到 1 次",
+        chunks: [
+          {
+            text: `use "${cleanWord}" in context`,
+            meaning: "在真实母语语境中听辨该词重音与连读",
+            linkingTip: "点击右侧 YouGlish 按钮查看数千条真实母语者发音视频",
+            clipIndex: 0
+          },
+          {
+            text: `common collocations with ${cleanWord}`,
+            meaning: "常见前后搭配词块",
+            linkingTip: "注意该词在句中的重音位置与弱读音节",
+            clipIndex: 1
+          }
+        ],
+        clips: [
+          {
+            source: "YouGlish 真实语境检索推荐",
+            speaker: "US / UK / AUS Native Speakers",
+            transcript: `Click the YouGlish button above to hear how native speakers naturally pronounce "${cleanWord}" in real interviews and talks.`,
+            translation: `点击上方“在 YouGlish 观看真实母语视频切片”按钮，立即收听母语者在真实访谈与演讲中如何自然说出 "${cleanWord}"。`
+          },
+          {
+            source: "听力精听训练句",
+            speaker: "Standard Speech · 1.0x",
+            transcript: `When you hear "${cleanWord}" in fast speech, pay attention to the stressed syllable and surrounding function words.`,
+            translation: `当你在快速语流中听到 "${cleanWord}" 时，重点捕捉它的重读音节以及前后虚词的弱读。`
+          }
+        ]
+      };
+    }
+
+    // ==================== 7. 搜索与词形还原逻辑 ====================
+    function quickLookup(word) {
+      document.getElementById("search-input").value = word;
+      executeSearch();
+    }
+
+    function executeSearch() {
+      const raw = document.getElementById("search-input").value.trim().toLowerCase().replace(/[^a-z-]/g, "");
+      if (!raw) return;
+
+      const banner = document.getElementById("inflection-banner");
+      const bannerText = document.getElementById("inflection-text");
+
+      if (WORD_DATABASE[raw]) {
+        state.currentWordKey = raw;
+        banner.classList.add("hidden");
+      } else if (INFLECTION_MAP[raw]) {
+        const mapped = INFLECTION_MAP[raw];
+        state.currentWordKey = mapped;
+        bannerText.textContent = `已将输入的词形变化 “${raw}” 自动映射至核心词条 “${mapped}”`;
+        banner.classList.remove("hidden");
+      } else {
+        WORD_DATABASE[raw] = buildSyntheticEntry(raw);
+        state.currentWordKey = raw;
+        bannerText.textContent = `当前展示 “${raw}” 的词频评估模型，可直接点击右侧 YouGlish 观看真实母语视频`;
+        banner.classList.remove("hidden");
+      }
+
+      state.activeClipIdx = 0;
+      renderWorkbench();
+      updateYouGlishWidget(state.currentWordKey);
+    }
+
+    // ==================== 8. 语音合成 (Web Speech API) ====================
+    function speakText(text, rate = 1.0, accent = "en-US") {
+      if (!("speechSynthesis" in window)) {
+        showToast("当前浏览器不支持语音合成，请点击 YouGlish 观看原声视频");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = accent;
+      utterance.rate = rate;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // ==================== 9. 主工作台渲染 ====================
+    function renderWorkbench() {
+      const entry = WORD_DATABASE[state.currentWordKey];
+      const leftCol = document.getElementById("left-decision-column");
+      const rightCol = document.getElementById("right-context-column");
+      if (!entry || !leftCol || !rightCol) return;
+
+      const verdict = getSpeakingListeningVerdict(entry);
+      const percentile = Math.max(1, Math.min(99, Math.round((entry.rank / 20000) * 100)));
+      const isWordSaved = state.savedDeck.some(item => item.id === `word-${entry.word}`);
+
+      // --- 左侧：COCA 词频决策卡 ---
+      leftCol.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-5 py-3.5 border-b ${verdict.containerClass}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold tracking-tight ${verdict.badgeClass}">${verdict.badge}</span>
+              <span class="text-[11px] font-semibold opacity-80">COCA #${entry.rank.toLocaleString()}</span>
+            </div>
+            <div class="text-sm font-bold mt-1">${verdict.action}</div>
+            <p class="text-xs opacity-85 mt-1 leading-relaxed">${verdict.detail}</p>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-baseline gap-2.5 flex-wrap">
+                  <h2 class="text-3xl font-extrabold tracking-tight text-slate-900">${entry.word}</h2>
+                  <span class="font-mono-code text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${entry.phonetic}</span>
+                  <span class="text-xs font-semibold text-indigo-600">${entry.pos}</span>
+                </div>
+                <p class="text-sm text-slate-600 font-medium mt-1.5">${entry.meaning}</p>
+              </div>
+
+              <button onclick="toggleSaveWord('${entry.word}')" class="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border transition cursor-pointer ${isWordSaved ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'}">
+                <span>${isWordSaved ? '★ 已在单词本' : '☆ 收入单词本'}</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="speakText('${entry.word}', 0.95, 'en-US')" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-800 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span>美音发音 (US)</span>
+              </button>
+              <button onclick="speakText('${entry.word}', 0.95, 'en-GB')" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-800 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span>英音发音 (UK)</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <div class="text-[11px] font-semibold text-slate-400">COCA 总词频排名</div>
+                <div class="font-mono-code text-xl font-bold text-slate-900 mt-1">
+                  #${entry.rank.toLocaleString()} <span class="text-xs font-normal text-slate-400">/ 20k</span>
+                </div>
+                <div class="text-[11px] font-medium text-indigo-600 mt-1">位于前 ${percentile}% 频段</div>
+              </div>
+
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <div class="text-[11px] font-semibold text-slate-400">真实听力出现率</div>
+                <div class="text-xs font-bold text-slate-800 mt-1.5 leading-snug">
+                  ${entry.listeningRate}
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-700">语域分布权重 (决定口语实用度)</span>
+                <span class="text-[11px] text-slate-400">COCA 语料库统计</span>
+              </div>
+
+              <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-slate-100">
+                <div style="width: ${entry.registers.spoken}%" class="bg-emerald-500 h-full" title="口语/访谈"></div>
+                <div style="width: ${entry.registers.media}%" class="bg-sky-500 h-full" title="媒体/影视"></div>
+                <div style="width: ${entry.registers.academic}%" class="bg-amber-400 h-full" title="学术/书面"></div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-[11px] pt-0.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                  <span class="text-slate-600">口语访谈 <strong class="text-slate-900">${entry.registers.spoken}%</strong></span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
+                  <span class="text-slate-600">媒体影视 <strong class="text-slate-900">${entry.registers.media}%</strong></span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                  <span class="text-slate-600">学术书面 <strong class="text-slate-900">${entry.registers.academic}%</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // --- 右侧：高频词块 (Chunks) & YouGlish 真实母语语境播放器 ---
+      const activeClip = entry.clips[state.activeClipIdx] || entry.clips[0];
+      const highlightedTranscript = highlightTargetText(activeClip.transcript, entry.word, entry.chunks[state.activeClipIdx]?.text);
+
+      rightCol.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">高频实用词块 (High-Frequency Chunks)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">按母语者真实搭配记忆，直接听连读弱读，拒绝孤立背词</p>
+            </div>
+            <span class="text-[11px] font-mono-code text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">${entry.chunks.length} Chunks</span>
+          </div>
+
+          <div class="space-y-2.5">
+            ${entry.chunks.map((chunk, idx) => {
+              const chunkId = `chunk-${entry.word}-${idx}`;
+              const isChunkSaved = state.savedDeck.some(item => item.id === chunkId);
+              const isActiveClip = state.activeClipIdx === chunk.clipIndex;
+
+              return `
+                <div class="rounded-xl p-3.5 border transition ${isActiveClip ? 'bg-indigo-50/40 border-indigo-300' : 'bg-slate-50/70 border-slate-200/80 hover:border-slate-300'}">
+                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-bold text-sm text-slate-900">${chunk.text}</span>
+                        <span class="text-xs text-slate-600">— ${chunk.meaning}</span>
+                      </div>
+                      <div class="text-[11px] text-indigo-700/90 mt-1 flex items-center gap-1">
+                        <span class="font-semibold">连读/语音提示：</span>
+                        <span>${chunk.linkingTip}</span>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0 pt-1 sm:pt-0">
+                      <button onclick="speakText('${chunk.text.replace(/'/g, "\\'")}', ${state.playbackRate})" title="朗读此词块" class="text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+                        🔊 听词块
+                      </button>
+                      <button onclick="selectClip(${chunk.clipIndex})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition cursor-pointer ${isActiveClip ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white hover:bg-slate-100 border-slate-200 text-slate-700'}">
+                        ${isActiveClip ? '当前语境' : '切换语境'}
+                      </button>
+                      <button onclick="toggleSaveChunk('${entry.word}', ${idx})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition cursor-pointer ${isChunkSaved ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-white hover:bg-slate-100 border-slate-200 text-slate-700'}">
+                        ${isChunkSaved ? '✓ 已收' : '+ 收藏'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3.5 border-b border-slate-100">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">真实母语语境与原声切片 (YouGlish 联动)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">在真实演讲、播客与访谈中听辨连读与重音</p>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <a href="https://youglish.com/pronounce/${encodeURIComponent(entry.word)}/english" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-2xs transition">
+                <span>在 YouGlish 观看真实母语视频切片 ↗</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between flex-wrap gap-2 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400 font-medium">YouGlish 口音直达：</span>
+              <a href="https://youglish.com/pronounce/${encodeURIComponent(entry.word)}/english/us" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-2.5 py-1 rounded-md transition">🇺🇸 美音 (US) ↗</a>
+              <a href="https://youglish.com/pronounce/${encodeURIComponent(entry.word)}/english/uk" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-2.5 py-1 rounded-md transition">🇬🇧 英音 (UK) ↗</a>
+              <a href="https://youglish.com/pronounce/${encodeURIComponent(entry.word)}/english/aus" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-2.5 py-1 rounded-md transition">🇦🇺 澳音 (AUS) ↗</a>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="prevClip()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition cursor-pointer">← 上一条</button>
+              <span class="font-mono-code text-xs font-bold text-slate-600 px-1.5">${state.activeClipIdx + 1} / ${entry.clips.length}</span>
+              <button onclick="nextClip()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition cursor-pointer">下一条 →</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span class="text-xs font-semibold text-slate-300">${activeClip.source}</span>
+                <span class="text-[11px] font-mono-code text-slate-400 bg-slate-800 px-2 py-0.5 rounded">${activeClip.speaker}</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button onclick="toggleBlindMode()" class="text-xs font-semibold px-2.5 py-1 rounded-lg border transition cursor-pointer ${state.blindMode ? 'bg-amber-400 border-amber-400 text-slate-950' : 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'}">
+                  ${state.blindMode ? '👁️ 盲听中 (点击显示字幕)' : '🙈 盲听模式：隐藏字幕练耳朵'}
+                </button>
+                <button onclick="togglePlaybackRate()" class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-indigo-300 transition cursor-pointer">
+                  ${state.playbackRate === 1.0 ? '1.0x 正常' : '0.8x 慢速跟读'}
+                </button>
+              </div>
+            </div>
+
+            <div class="py-2">
+              <p class="text-base sm:text-lg font-medium leading-relaxed text-slate-100 ${state.blindMode ? 'blind-blur' : ''}">
+                “${highlightedTranscript}”
+              </p>
+              <p class="text-xs text-slate-400 mt-2.5 ${state.blindMode ? 'blind-blur' : ''}">
+                ${activeClip.translation}
+              </p>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-3">
+              <button onclick="speakText('${activeClip.transcript.replace(/'/g, "\\'")}', ${state.playbackRate})" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span>播放本句原声 (${state.playbackRate}x)</span>
+              </button>
+              <span class="text-[11px] text-slate-400 hidden sm:inline">提示：先开启盲听抓重音，再对照跟读模仿</span>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <details class="group bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5">
+              <summary class="text-xs font-semibold text-slate-600 cursor-pointer flex items-center justify-between list-none">
+                <span>展开 YouGlish 官方内嵌视频播放器组件 (需联网直连 YouTube)</span>
+                <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <div id="youglish-embed-box" class="mt-3 overflow-hidden rounded-lg bg-white border border-slate-200 min-h-[120px] flex items-center justify-center">
+                <a id="yg-widget-0" class="youglish-widget" data-query="${entry.word}" data-lang="english" data-zones="all,us,uk,aus" data-components="8415" data-auto-start="0" data-bkg-color="theme_light" rel="nofollow" href="https://youglish.com">
+                  正在加载 YouGlish "${entry.word}" 真实视频切片...
+                </a>
+              </div>
+            </details>
+          </div>
+        </div>
+      `;
+    }
+
+    function highlightTargetText(sentence, word, chunkText) {
+      if (chunkText) {
+        const escapedChunk = chunkText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const chunkRegex = new RegExp(`(${escapedChunk})`, 'gi');
+        if (chunkRegex.test(sentence)) {
+          return sentence.replace(chunkRegex, '<mark class="bg-indigo-500/35 text-amber-300 font-bold px-1.5 py-0.5 rounded">$1</mark>');
+        }
+      }
+      const escapedWord = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const wordRegex = new RegExp(`(\\b${escapedWord}[a-z]*\\b)`, 'gi');
+      return sentence.replace(wordRegex, '<mark class="bg-indigo-500/35 text-amber-300 font-bold px-1.5 py-0.5 rounded">$1</mark>');
+    }
+
+    function updateYouGlishWidget(word) {
+      try {
+        if (window.YG && typeof window.YG.getWidget === "function") {
+          const widget = window.YG.getWidget("yg-widget-0");
+          if (widget) widget.fetch(word, "english");
+        }
+      } catch (e) {}
+    }
+
+    // ==================== 10. 语境播放器与收藏夹交互 ====================
+    function selectClip(idx) {
+      state.activeClipIdx = idx;
+      renderWorkbench();
+    }
+
+    function prevClip() {
+      const entry = WORD_DATABASE[state.currentWordKey];
+      state.activeClipIdx = (state.activeClipIdx - 1 + entry.clips.length) % entry.clips.length;
+      renderWorkbench();
+    }
+
+    function nextClip() {
+      const entry = WORD_DATABASE[state.currentWordKey];
+      state.activeClipIdx = (state.activeClipIdx + 1) % entry.clips.length;
+      renderWorkbench();
+    }
+
+    function toggleBlindMode() {
+      state.blindMode = !state.blindMode;
+      renderWorkbench();
+    }
+
+    function togglePlaybackRate() {
+      state.playbackRate = state.playbackRate === 1.0 ? 0.8 : 1.0;
+      renderWorkbench();
+    }
+
+    function toggleSaveWord(wordKey) {
+      const entry = WORD_DATABASE[wordKey];
+      const id = `word-${entry.word}`;
+      const existingIdx = state.savedDeck.findIndex(item => item.id === id);
+
+      if (existingIdx > -1) {
+        state.savedDeck.splice(existingIdx, 1);
+        showToast(`已从我的单词本移除 "${entry.word}"`);
+      } else {
+        state.savedDeck.unshift({
+          id,
+          type: "word",
+          word: entry.word,
+          text: entry.word,
+          meaning: entry.meaning,
+          linkingTip: entry.chunks[0]?.linkingTip || "",
+          sampleSentence: entry.clips[0]?.transcript || "",
+          rank: entry.rank,
+          isHighSpoken: entry.rank <= 3500 && entry.registers.spoken >= 40,
+          repetitions: 0,
+          intervalDays: 0,
+          easeFactor: 2.5,
+          nextReviewAt: Date.now() + DAY_MS
+        });
+        showToast(`已收入我的单词本，明天将提醒你复习 "${entry.word}"`);
+      }
+      persistDeck();
+      renderWorkbench();
+      renderDeckDrawer();
+    }
+
+    function toggleSaveChunk(wordKey, chunkIdx) {
+      const entry = WORD_DATABASE[wordKey];
+      const chunk = entry.chunks[chunkIdx];
+      const id = `chunk-${entry.word}-${chunkIdx}`;
+      const existingIdx = state.savedDeck.findIndex(item => item.id === id);
+
+      if (existingIdx > -1) {
+        state.savedDeck.splice(existingIdx, 1);
+        showToast(`已移除词块 "${chunk.text}"`);
+      } else {
+        state.savedDeck.unshift({
+          id,
+          type: "chunk",
+          word: entry.word,
+          text: chunk.text,
+          meaning: chunk.meaning,
+          linkingTip: chunk.linkingTip,
+          sampleSentence: entry.clips[chunk.clipIndex]?.transcript || "",
+          rank: entry.rank,
+          isHighSpoken: entry.rank <= 3500 && entry.registers.spoken >= 40,
+          repetitions: 0,
+          intervalDays: 0,
+          easeFactor: 2.5,
+          nextReviewAt: Date.now() + DAY_MS
+        });
+        showToast(`已收藏高频词块 "${chunk.text}"，已纳入 SM-2 复习计划`);
+      }
+      persistDeck();
+      renderWorkbench();
+      renderDeckDrawer();
+    }
+
+    function removeDeckItem(id) {
+      state.savedDeck = state.savedDeck.filter(item => item.id !== id);
+      persistDeck();
+      renderWorkbench();
+      renderDeckDrawer();
+    }
+
+    function toggleDrawer(open) {
+      state.drawerOpen = open;
+      const backdrop = document.getElementById("drawer-backdrop");
+      const drawer = document.getElementById("vocab-drawer");
+
+      if (open) {
+        backdrop.classList.remove("hidden");
+        drawer.classList.remove("translate-x-full");
+        renderDeckDrawer();
+      } else {
+        backdrop.classList.add("hidden");
+        drawer.classList.add("translate-x-full");
+      }
+    }
+
+    function setDeckFilter(filter) {
+      state.deckFilter = filter;
+      ["all", "due", "high-spoken", "chunks-only"].forEach(tab => {
+        const el = document.getElementById(`deck-tab-${tab}`);
+        if (!el) return;
+        if (tab === filter) {
+          el.className = "shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white transition cursor-pointer";
+        } else {
+          el.className = "shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer";
+        }
+      });
+      renderDeckDrawer();
+    }
+
+    function renderDeckDrawer() {
+      refreshDueIndicators();
+
+      const container = document.getElementById("deck-items-container");
+      if (!container) return;
+
+      let filtered = [...state.savedDeck];
+      const now = Date.now();
+      if (state.deckFilter === "due") {
+        filtered = filtered.filter(item => (item.nextReviewAt || 0) <= now);
+      } else if (state.deckFilter === "high-spoken") {
+        filtered = filtered.filter(item => item.isHighSpoken);
+      } else if (state.deckFilter === "chunks-only") {
+        filtered = filtered.filter(item => item.type === "chunk");
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4">
+            <p class="text-sm font-semibold text-slate-600">当前筛选下暂无词块</p>
+            <p class="text-xs text-slate-400 mt-1">在工作台点击“+ 收藏”即可沉淀高频词块并开启间隔复习</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${item.type === 'chunk' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-200 text-slate-700'}">
+                  ${item.type === 'chunk' ? '词块' : '单词'}
+                </span>
+                <span class="font-bold text-sm text-slate-900">${item.text}</span>
+                <span class="font-mono-code text-[11px] text-slate-400">#${item.rank.toLocaleString()}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">${item.meaning}</p>
+              <div class="mt-1.5">${formatReviewStatusBadge(item)}</div>
+            </div>
+            <button onclick="removeDeckItem('${item.id}')" title="移除" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 cursor-pointer">
+              ✕
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <button onclick="speakText('${item.text.replace(/'/g, "\\'")}', 0.95)" class="text-[11px] font-semibold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition cursor-pointer">
+              🔊 朗读
+            </button>
+            <a href="https://youglish.com/pronounce/${encodeURIComponent(item.word)}/english" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold bg-white hover:bg-indigo-50 border border-slate-200 text-indigo-600 px-2.5 py-1 rounded-lg transition">
+              YouGlish 原声 ↗
+            </a>
+            <button onclick="quickLookup('${item.word}'); toggleDrawer(false);" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 ml-auto cursor-pointer">
+              定位分析 →
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function exportDeckTxt() {
+      if (state.savedDeck.length === 0) {
+        showToast("单词本为空，先收藏几个高价值词块吧");
+        return;
+      }
+      const lines = [
+        "=== CocaMax · 个人口语与听力高频单词本 ===",
+        `账号：${state.currentUser ? state.currentUser.displayName : "本地访客"}`,
+        `导出时间：${new Date().toLocaleDateString()}`,
+        ""
+      ];
+      state.savedDeck.forEach((item, i) => {
+        lines.push(`${i + 1}. [${item.type === 'chunk' ? '词块' : '单词'}] ${item.text} (COCA #${item.rank} · 已复习 ${item.repetitions || 0} 次)`);
+        lines.push(`   释义：${item.meaning}`);
+        lines.push(`   YouGlish 练习：https://youglish.com/pronounce/${encodeURIComponent(item.word)}/english`);
+        lines.push("");
+      });
+
+      const content = lines.join("\n");
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "CocaMax_Vocab_Notebook.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast("已导出 CocaMax 单词本 TXT 文件");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      if (!toast) return;
+      document.getElementById("toast-msg").textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 2600);
+    }
+
+    // ==================== 11. 初始化 ====================
+    window.onload = function () {
+      document.getElementById("search-input").value = "sustainable";
+      renderAuthHeader();
+      renderWorkbench();
+      renderDeckDrawer();
+      refreshDueIndicators();
+    };
+  </script>
+</body>
+</html>
